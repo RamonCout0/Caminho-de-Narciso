@@ -29,6 +29,29 @@ var tem_checkpoint: bool = false                # Flag se o player ativou algum 
 # IDs dos checkpoints que já foram ativados — garante que cada um salve só UMA vez
 var checkpoints_ativados: Array[String] = []
 
+# ==========================================
+#      🗝️ INVENTÁRIO E PROGRESSO DA HISTÓRIA
+# ==========================================
+# Itens coletados (ex.: "chave_ala", "chave_hatman")
+var itens: Array[String] = []
+# Marcos da história: puzzles resolvidos, notas lidas, cutscenes vistas...
+var flags: Dictionary = {}
+
+func adicionar_item(id: String) -> void:
+	if id not in itens:
+		itens.append(id)
+		_salvar_em_disco()
+
+func tem_item(id: String) -> bool:
+	return id in itens
+
+func marcar_flag(id: String, valor: Variant = true) -> void:
+	flags[id] = valor
+	_salvar_em_disco()
+
+func tem_flag(id: String) -> bool:
+	return flags.get(id, false) == true
+
 # Fica true só durante o renascimento, para o reposicionamento não atrapalhar
 # transições normais (portas) que voltam para a cena do checkpoint.
 var _respawn_pendente: bool = false
@@ -82,6 +105,8 @@ func iniciar_novo_jogo() -> void:
 	tem_checkpoint = false
 	checkpoints_ativados.clear()
 	torres_finalizadas.clear()
+	itens.clear()
+	flags.clear()
 	_apagar_disco()
 	reviver() # Zera HP, sanidade e a flag de morte
 
@@ -93,6 +118,8 @@ func _salvar_em_disco() -> void:
 	cfg.set_value("checkpoint", "tem_checkpoint", tem_checkpoint)
 	cfg.set_value("checkpoint", "ativados", checkpoints_ativados)
 	cfg.set_value("progresso", "torres_finalizadas", torres_finalizadas)
+	cfg.set_value("progresso", "itens", itens)
+	cfg.set_value("progresso", "flags", flags)
 	var err := cfg.save(SAVE_PATH)
 	if err != OK:
 		printerr("[Save] Falha ao gravar o save: ", err)
@@ -106,6 +133,8 @@ func _carregar_do_disco() -> void:
 	tem_checkpoint = cfg.get_value("checkpoint", "tem_checkpoint", false)
 	checkpoints_ativados.assign(cfg.get_value("checkpoint", "ativados", []))
 	torres_finalizadas.assign(cfg.get_value("progresso", "torres_finalizadas", []))
+	itens.assign(cfg.get_value("progresso", "itens", []))
+	flags = cfg.get_value("progresso", "flags", {})
 	print("💾 Save carregado (checkpoint: ", tem_checkpoint, ")")
 
 func _apagar_disco() -> void:

@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="Cutscene" format=3]
+
+[ext_resource type="Script" path="res://Content/Cutscenes/cutscene.gd" id="1_cut"]
+[ext_resource type="Script" path="res://Content/Cutscenes/quadro_cutscene.gd" id="2_q"]
+[ext_resource type="Texture2D" path="res://Assets/Cutscenes/intro_1_teto.png" id="3_r"]
+[ext_resource type="AudioStream" path="res://efeitos_sonoros/placeholders/monitor_bip.ogg" id="4_r"]
+[ext_resource type="Texture2D" path="res://Assets/Cutscenes/intro_2_quarto.png" id="5_r"]
+
+[sub_resource type="Resource" id="q0"]
+script = ExtResource("2_q")
+imagem = ExtResource("3_r")
+legenda = "Luz branca. Um apito distante... bip... e depois, nada."
+duracao = 5
+som = ExtResource("4_r")
+
+[sub_resource type="Resource" id="q1"]
+script = ExtResource("2_q")
+imagem = ExtResource("5_r")
+legenda = "Acordei num consultório. Não lembro de ter vindo. Não lembro de nada."
+duracao = 5
+
+[resource]
+script = ExtResource("1_cut")
+quadros = Array[ExtResource("2_q")]([SubResource("q0"), SubResource("q1")])
+id_unico = "intro"

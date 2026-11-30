@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://dc5gxcpp1xqev" path="res://UI/Menu/Orquestrador/OPÇÕES/TelaDeOpcoes.gd" id="1_7sr7u"]
 [ext_resource type="FontFile" uid="uid://dwwl8ck1grpdv" path="res://Content/Fontes/VT323/VT323-Regular.ttf" id="2_5fox6"]
-[ext_resource type="PackedScene" uid="uid://7mguoj647qx4" path="res://Content/Scenes/button.tscn" id="3_o6rip"]
+[ext_resource type="PackedScene" uid="uid://7mguoj647qx4" path="res://Content/Componentes/button.tscn" id="3_o6rip"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_a5lmp"]
 font = ExtResource("2_5fox6")

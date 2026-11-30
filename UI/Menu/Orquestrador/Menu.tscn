@@ -3,7 +3,7 @@
 [ext_resource type="Texture2D" uid="uid://brhgiy00f3sw2" path="res://Assets/Textures/menu.png" id="1_ge0sw"]
 [ext_resource type="Script" uid="uid://cbm307shq2ric" path="res://UI/Menu/Orquestrador/Menu.gd" id="2_flvjj"]
 [ext_resource type="FontFile" uid="uid://dwwl8ck1grpdv" path="res://Content/Fontes/VT323/VT323-Regular.ttf" id="3_1neif"]
-[ext_resource type="PackedScene" uid="uid://7mguoj647qx4" path="res://Content/Scenes/button.tscn" id="4_8lfw4"]
+[ext_resource type="PackedScene" uid="uid://7mguoj647qx4" path="res://Content/Componentes/button.tscn" id="4_8lfw4"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_6eldt"]
 font = ExtResource("3_1neif")

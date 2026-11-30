@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Content/Interativos/chave.gd" id="1_chave"]
+[ext_resource type="Texture2D" path="res://Assets/Placeholders/chave.png" id="2_tex"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_chave"]
+radius = 20.0
+
+[node name="Chave" type="Area2D"]
+script = ExtResource("1_chave")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_tex")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_chave")

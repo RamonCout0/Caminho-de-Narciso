@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://dvx4whrytmxgp"]
 
-[ext_resource type="Script" uid="uid://bjnhgx03le5k6" path="res://area_2d.gd" id="1_beww8"]
+[ext_resource type="Script" uid="uid://bjnhgx03le5k6" path="res://Content/Componentes/checkpoint.gd" id="1_beww8"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_pl8m5"]
 size = Vector2(34, 31)

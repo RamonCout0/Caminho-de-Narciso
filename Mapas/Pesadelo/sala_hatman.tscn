@@ -1,0 +1,113 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Mapas/Pesadelo/sala_hatman.gd" id="1_sala"]
+[ext_resource type="PackedScene" path="res://Content/Interativos/chave.tscn" id="2_chave"]
+[ext_resource type="Resource" path="res://Content/Cutscenes/verdade.tres" id="3_verdade"]
+[ext_resource type="Script" path="res://Content/Componentes/iluminacao_sala.gd" id="4_luz"]
+[ext_resource type="AudioStream" path="res://musicas/sala_vermelha.ogg" id="5_mus"]
+[ext_resource type="Texture2D" path="res://Assets/Placeholders/chao_sala_vermelha.png" id="6_chao"]
+[ext_resource type="PackedScene" path="res://Content/Componentes/prop.tscn" id="7_prop"]
+[ext_resource type="Texture2D" path="res://Assets/Placeholders/retrato_familia.png" id="8_retrato"]
+[ext_resource type="AtlasTexture" path="res://Assets/Props/sangue_chao.tres" id="9_sangue"]
+[ext_resource type="Texture2D" path="res://Assets/boneca/boneca.png" id="10_boneca"]
+[ext_resource type="PackedScene" path="res://Content/Player/Player.tscn" id="11_player"]
+[ext_resource type="PackedScene" path="res://Assets/Hatman/hatman.tscn" id="12_hatman"]
+[ext_resource type="PackedScene" path="res://UI/HUD/checkpoint.tscn" id="13_check"]
+[ext_resource type="PackedScene" path="res://Content/Componentes/trigger_scene.tscn" id="14_trigger"]
+[ext_resource type="Texture2D" path="res://Assets/Placeholders/portal_teleporte.png" id="15_portal"]
+
+[sub_resource type="RectangleShape2D" id="Parede_H"]
+size = Vector2(704, 32)
+
+[sub_resource type="RectangleShape2D" id="Parede_V"]
+size = Vector2(32, 464)
+
+[node name="sala_hatman" type="Node2D"]
+script = ExtResource("1_sala")
+chave_scene = ExtResource("2_chave")
+cutscene_verdade = ExtResource("3_verdade")
+
+[node name="CanvasModulate" type="CanvasModulate" parent="."]
+script = ExtResource("4_luz")
+cor_clara = Color(0.95, 0.6, 0.6, 1)
+lampada_falhando = false
+musica = ExtResource("5_mus")
+
+[node name="Fundo" type="ColorRect" parent="."]
+offset_left = -600.0
+offset_top = -500.0
+offset_right = 1240.0
+offset_bottom = 900.0
+color = Color(0.02, 0.0, 0.01, 1)
+
+[node name="Chao" type="Sprite2D" parent="."]
+texture_repeat = 2
+texture = ExtResource("6_chao")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 0, 640, 400)
+
+[node name="Paredes" type="StaticBody2D" parent="."]
+
+[node name="Cima" type="CollisionShape2D" parent="Paredes"]
+position = Vector2(320, -16)
+shape = SubResource("Parede_H")
+
+[node name="Baixo" type="CollisionShape2D" parent="Paredes"]
+position = Vector2(320, 416)
+shape = SubResource("Parede_H")
+
+[node name="Esquerda" type="CollisionShape2D" parent="Paredes"]
+position = Vector2(-16, 200)
+shape = SubResource("Parede_V")
+
+[node name="Direita" type="CollisionShape2D" parent="Paredes"]
+position = Vector2(656, 200)
+shape = SubResource("Parede_V")
+
+[node name="Cenario" type="Node2D" parent="."]
+
+[node name="Retrato" parent="Cenario" instance=ExtResource("7_prop")]
+position = Vector2(320, 14)
+textura = ExtResource("8_retrato")
+tem_colisao = false
+
+[node name="SangueA" parent="Cenario" instance=ExtResource("7_prop")]
+position = Vector2(180, 250)
+textura = ExtResource("9_sangue")
+tem_colisao = false
+
+[node name="SangueB" parent="Cenario" instance=ExtResource("7_prop")]
+position = Vector2(470, 120)
+textura = ExtResource("9_sangue")
+tem_colisao = false
+
+[node name="Boneca" type="Sprite2D" parent="Cenario"]
+position = Vector2(560, 80)
+texture = ExtResource("10_boneca")
+
+[node name="SpawnPoints" type="Node2D" parent="."]
+
+[node name="spawn_entrada" type="Marker2D" parent="SpawnPoints"]
+position = Vector2(320, 350)
+
+[node name="Checkpoint" parent="." instance=ExtResource("13_check")]
+position = Vector2(320, 350)
+checkpoint_id = "sala_hatman_entrada"
+
+[node name="Portal" type="Node2D" parent="."]
+position = Vector2(90, 330)
+
+[node name="Sprite2D" type="Sprite2D" parent="Portal"]
+texture = ExtResource("15_portal")
+
+[node name="Teleporte" parent="Portal" instance=ExtResource("14_trigger")]
+position = Vector2(-438, -224.5)
+next_scene_path = "res://Mapas/Hospital/recepcao.tscn"
+target_spawn = "spawn_do_pesadelo"
+
+[node name="Hatman" parent="." instance=ExtResource("12_hatman")]
+position = Vector2(320, 150)
+
+[node name="Player" parent="." instance=ExtResource("11_player")]
+position = Vector2(320, 350)

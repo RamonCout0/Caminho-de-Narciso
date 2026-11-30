@@ -23,6 +23,10 @@ config/icon="res://icon.svg"
 
 GameManager="*uid://vysvesd117t7"
 Dialogic="*uid://ds2q0uclmolvu"
+Leitor="*res://Content/Sistemas/leitor_texto.gd"
+Cutscenes="*res://Content/Cutscenes/tocador_cutscene.gd"
+Trilha="*res://Content/Sistemas/trilha.gd"
+Paranoia="*res://Content/Sistemas/paranoia.gd"
 
 [dialogic]
 
@@ -56,6 +60,8 @@ lanterna_player=""
 enemy=""
 shield=""
 bailarina=""
+iluminacao_sala=""
+sem_paranoia=""
 
 [input]
 

@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="Cutscene" format=3]
+
+[ext_resource type="Script" path="res://Content/Cutscenes/cutscene.gd" id="1_cut"]
+[ext_resource type="Script" path="res://Content/Cutscenes/quadro_cutscene.gd" id="2_q"]
+[ext_resource type="Texture2D" path="res://Assets/Cutscenes/verdade_3_hatman.png" id="3_r"]
+[ext_resource type="AudioStream" path="res://efeitos_sonoros/coarse_laughing.mp3" id="4_r"]
+[ext_resource type="Texture2D" path="res://Assets/Cutscenes/verdade_4_retrato.png" id="5_r"]
+[ext_resource type="Texture2D" path="res://Assets/Cutscenes/verdade_1_estrada.png" id="6_r"]
+[ext_resource type="AudioStream" path="res://efeitos_sonoros/placeholders/carro_acelerando.ogg" id="7_r"]
+[ext_resource type="Texture2D" path="res://Assets/Cutscenes/verdade_2_batida.png" id="8_r"]
+[ext_resource type="AudioStream" path="res://efeitos_sonoros/placeholders/batida_carro.ogg" id="9_r"]
+
+[sub_resource type="Resource" id="q0"]
+script = ExtResource("2_q")
+imagem = ExtResource("3_r")
+legenda = "HATMAN: Bravo, bravíssimo! Você me lembra de mim mesmo, no inverno de 1812. Eu também troquei tudo por um pouco de glória."
+duracao = 7
+som = ExtResource("4_r")
+
+[sub_resource type="Resource" id="q1"]
+script = ExtResource("2_q")
+imagem = ExtResource("5_r")
+legenda = "HATMAN: A menina chamava \"papai\" enquanto você apertava. A sua esposa se fingiu de morta... mas você viu."
+duracao = 7
+
+[sub_resource type="Resource" id="q2"]
+script = ExtResource("2_q")
+imagem = ExtResource("6_r")
+legenda = "HATMAN: Depois você fugiu. Rápido demais. Sozinho, como sempre quis."
+duracao = 6
+som = ExtResource("7_r")
+
+[sub_resource type="Resource" id="q3"]
+script = ExtResource("2_q")
+imagem = ExtResource("8_r")
+legenda = ""
+duracao = 2.5
+som = ExtResource("9_r")
+tremer = true
+cor_clarao = Color(1, 1, 1, 1)
+
+[sub_resource type="Resource" id="q4"]
+script = ExtResource("2_q")
+imagem = ExtResource("3_r")
+legenda = "HATMAN: Isto não é um hospital, meu caro. É o que sobrou de você. Pegue a chave. A porta é toda sua."
+duracao = 7
+
+[resource]
+script = ExtResource("1_cut")
+quadros = Array[ExtResource("2_q")]([SubResource("q0"), SubResource("q1"), SubResource("q2"), SubResource("q3"), SubResource("q4")])
+id_unico = "verdade"

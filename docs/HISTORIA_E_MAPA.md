@@ -1,0 +1,107 @@
+# Caminho de Narciso — história, mapa e organização
+
+![mapa](mapa.png)
+
+## A história
+
+Ele acorda num hospital sem saber por que está lá, e começa a investigar.
+O hospital está vazio. Pela janela da recepção, o céu está vermelho.
+
+Na verdade é um **pesadelo, um purgatório**. O protagonista é um **psicopata
+narcisista**: só pensava em si e, quando alguém brilhava mais do que ele, matava.
+Ele **sofreu um acidente de carro e morreu**. Agora paga as consequências. No
+fim, a cena corta para o corpo dele agonizando, parado numa cama de hospital, e
+para o som da máquina parando o coração.
+
+| Ameaça | Quem é | Por que se comporta assim |
+|---|---|---|
+| **Boneca** | A filha, primeira vítima. Ele quebrou a garganta dela numa fúria porque todos a adoravam, e não a ele. | Teleporta quando você pisca ou não está olhando. A lanterna a segura. |
+| **Torre** | Metáfora da brutalidade dele. | Aparece logo no começo e atropela quem estiver no meio da sala: é a primeira morte que ninguém espera. |
+| **Bailarina** | A esposa, morta também porque era adorada. | Para quando você para. Ela se fingiu de morta naquela noite, e não adiantou, porque ele viu. |
+| **Ele sabe** | A culpa que o persegue. | Persegue em linha reta e drena sanidade. |
+| **Hatman** | Um velho das guerras napoleônicas que fez um pacto com um demônio e virou um. Ele está se divertindo. | Chefe final. É ele quem conta a verdade. |
+
+## Fluxo do jogo (segue o mapa)
+
+| # | Sala (cena) | Luz | O que tem |
+|---|---|---|---|
+| 1 | Consultório 1 `Mapas/Hospital/consultorio_1` | clara | **Início.** Cutscene `intro` (ele acorda). |
+| 2 | Corredor dos consultórios `corredor_consultorios` | clara | Liga o Consultório 1, o Consultório 2, o Raio-X e a Recepção. |
+| 3 | Raio-X `raio_x` | clara | **Nota**: laudo das fraturas (acidente). |
+| 4 | Recepção `recepcao` | clara | **Porta com duas trancas** (objetivo final), janela com céu vermelho. |
+| 5 | Sala de espera `sala_de_espera` | clara | Cadeiras vazias. |
+| 6 | Corredor da torre `corredor_torre` | escura | **Torre**: a primeira morte inesperada. |
+| 7 | Depósito `deposito` | escura | **Nota**: recorte de jornal. Pirula. |
+| 8 | Ala psiquiátrica `ala_psiquiatrica` | escura | **Boneca**, checkpoint, **puzzle das caixinhas** (3→5→7→9, a dica está no diário) que dá a **chave 1** (`chave_ala`). |
+| 9 | Sala de limpeza `sala_de_limpeza` | escura | Fim do trilho da torre. |
+| 10 | Corredor de serviço `corredor_servico` | escura | Liga Limpeza, Elétrica e Farmácia. |
+| 11 | Farmácia `farmacia` | escura | Pirulas (cura). |
+| 12 | Sala elétrica `sala_eletrica` | escura | **Nota** e **teleporte forçado** para o pesadelo. |
+| 13 | Corredor da bailarina `Mapas/Pesadelo/corredor_bailarina` | escura | **Bailarina**: atravessar o corredor inteiro sem morrer. Checkpoint e bilhete com a dica. |
+| 14 | Fragmento de memória `fragmento_memoria` | roxa | Cutscene `memoria`, **Ele sabe** perseguindo, nota, **xadrez das bailarinas**. Quem vence o xadrez é levado à sala vermelha. |
+| 15 | Sala vermelha `sala_hatman` | vermelha | **Hatman**. Ao vencer: cutscene `verdade`, **chave 2** (`chave_hatman`) e portal de volta à recepção. |
+| 16 | Final `Mapas/Final/final` | — | Ele abre as portas para o céu vermelho, e a cena corta para o hospital real: o monitor desacelera até a linha reta. |
+
+## Paranoia (o foco do projeto)
+
+O autoload `Paranoia` (`Content/Sistemas/paranoia.gd`) dispara eventos por
+**chance**, e com mais frequência quanto menor a sanidade:
+
+- **Ecos da vida dele:** sirene, ambulância, carro acelerando, a batida.
+- **Barulhos baixinhos:** passos, porta, relógio, risada, cachorro.
+- **Efeitos visuais:** a luz da sala pisca, clarão vermelho, frases que piscam na tela.
+
+Para adicionar sons ou frases, edite as listas `SONS` e `FRASES` no topo do
+arquivo. Para desligar a paranoia numa cena, coloque a raiz dela no grupo
+`sem_paranoia`.
+
+A **trilha** (`musicas/hospital_vazio.ogg`, `sala_vermelha.ogg` e `memoria.ogg`)
+foi feita no Chipforge e é baixa de propósito. Para regerar:
+`python tools/trilha_chipforge.py`.
+
+## Como trocar a arte
+
+**Tudo é imagem. Redesenhe o arquivo com o mesmo nome e exporte por cima: o jogo
+pega a nova textura sozinho.**
+
+| O quê | Onde fica o PNG do jogo | Fonte `.aseprite` |
+|---|---|---|
+| Placeholders (nota, chave, caixinha, cadeiras, quadro elétrico, carrinho, balde, negatoscópio, papéis, relógio, janela, retrato, portal, chão vermelho) | `Assets/Placeholders/` | `Minhas artes/Caminho de Narciso/placeholders/` |
+| Quadros das cutscenes (240×135) | `Assets/Cutscenes/` | `Minhas artes/Caminho de Narciso/placeholders/cutscenes/` |
+| Móveis reaproveitados dos seus tilesets (maca, armário, caixas, estante, mesa, balcão, cama, sangue, planta, soro, monitor, pia, poça, pote, porta dupla) | recortes em `Assets/Props/*.tres` | os seus `consultorio1.2.png` e `TileSetH1.png` |
+
+- A **colisão dos móveis se ajusta sozinha** ao novo tamanho da imagem
+  (`Content/Componentes/prop.gd`).
+- Para mudar o recorte de um móvel do tileset, abra o `.tres` em `Assets/Props/`
+  e ajuste a `region`.
+- As **cutscenes** ficam em `Content/Cutscenes/*.tres` (`intro`, `memoria` e
+  `verdade`). Em cada quadro dá para trocar a imagem, a legenda, a duração, o
+  som, o tremor e o clarão.
+
+## Organização das pastas
+
+```
+Mapas/
+  Hospital/     salas do hospital (o mapa claro e o escuro)
+  Pesadelo/     corredor da bailarina, fragmento de memória, sala do Hatman
+  Final/        cena final
+  Testes/       mapas de teste
+Content/
+  Componentes/  porta, gatilho de cena, checkpoint, prop, iluminação da sala
+  Interativos/  nota, chave, puzzle de sequência (tecla E)
+  Cutscenes/    sistema de cutscene por imagens + as cutscenes (.tres)
+  Sistemas/     autoloads: Leitor (notas/avisos), Paranoia, Trilha
+  Xadrez/       turnos do xadrez
+  Player/, Dialogos/, Fontes/
+Assets/         sprites dos inimigos, tilesets, Placeholders/, Props/, Cutscenes/
+tools/          trilha_chipforge.py, teste_cenas (carrega todas as salas)
+```
+
+## O que ainda é placeholder ou precisa de ajuste no editor
+
+- As posições dos móveis foram calculadas a partir dos tilemaps. Arraste no
+  editor o que ficar torto.
+- O **Ele sabe** começa no início do corredor do fragmento (velocidade 110, para
+  dar para fugir dele).
+- Os sons **carro acelerando**, **batida** e os **bips do monitor** são
+  sintetizados (`efeitos_sonoros/placeholders/`). Troque por gravações reais.

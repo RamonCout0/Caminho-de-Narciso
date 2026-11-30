@@ -15,7 +15,8 @@ func _on_sair_pressed() -> void:
 func _on_jogar_pressed() -> void:
 	# Novo jogo: zera qualquer checkpoint/progresso salvo antes de começar
 	GameManager.iniciar_novo_jogo()
-	GameManager.change_scene_with_fade("res://Content/Scenes/recepção.tscn")
+	# A história começa no Consultório 1: ele acorda sem saber por quê.
+	GameManager.change_scene_with_fade("res://Mapas/Hospital/consultorio_1.tscn")
 
 ## Liga este método a um botão "Continuar" para retomar do último checkpoint.
 func _on_continuar_pressed() -> void:
