@@ -91,14 +91,61 @@ func _pode_agir() -> bool:
 func evento_aleatorio() -> void:
 	var sanidade: float = GameManager.current_sanity
 	var r := randf()
-	if sanidade < 40.0 and r < 0.25:
+	if sanidade < 40.0 and r < 0.2:
 		frase_subliminar()
-	elif r < 0.75:
+	elif r < 0.5:
 		som_distante()
-	elif r < 0.9:
+	elif r < 0.72:
+		vulto()
+	elif r < 0.88:
 		piscar_luzes()
 	else:
 		clarao_vermelho()
+
+## Um vulto aparece dentro do campo de visão, longe do jogador, e some.
+## Sprites: qualquer PNG em Assets/Vultos/ (é só desenhar e soltar lá).
+func vulto(textura: Texture2D = null) -> void:
+	var player := get_tree().get_first_node_in_group("player") as Node2D
+	if player == null:
+		return
+	if textura == null:
+		var lista := _texturas_vulto()
+		if lista.is_empty():
+			return
+		textura = lista.pick_random()
+	var v := Vulto.new()
+	v.texture = textura
+	v.global_position = _ponto_na_visao(player.global_position)
+	get_tree().current_scene.add_child(v)
+
+func _ponto_na_visao(origem: Vector2) -> Vector2:
+	var cam := get_viewport().get_camera_2d()
+	var tela := get_viewport().get_visible_rect().size
+	if cam:
+		tela /= cam.zoom
+	var centro := cam.get_screen_center_position() if cam else origem
+	var area := Rect2(centro - tela * 0.5, tela).grow(-40.0)
+	# Tenta um ponto visível, longe do jogador (de canto de olho)
+	for i in 12:
+		var p := Vector2(randf_range(area.position.x, area.end.x), randf_range(area.position.y, area.end.y))
+		if p.distance_to(origem) >= 130.0:
+			return p
+	return origem + Vector2.from_angle(randf() * TAU) * 160.0
+
+var _cache_vultos: Array[Texture2D] = []
+
+func _texturas_vulto() -> Array[Texture2D]:
+	if not _cache_vultos.is_empty():
+		return _cache_vultos
+	var pasta := "res://Assets/Vultos/"
+	for arquivo in DirAccess.get_files_at(pasta):
+		# No jogo exportado os PNG aparecem como ".png.import"
+		var nome := arquivo.trim_suffix(".import")
+		if nome.ends_with(".png") and not nome in _cache_vultos.map(func(t): return t.resource_path.get_file()):
+			var tex := load(pasta + nome) as Texture2D
+			if tex:
+				_cache_vultos.append(tex)
+	return _cache_vultos
 
 ## Toca um som "no mundo", a uma distância aleatória do jogador.
 func som_distante(caminho: String = "") -> void:

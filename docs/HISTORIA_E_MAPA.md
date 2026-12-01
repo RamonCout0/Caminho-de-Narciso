@@ -1,5 +1,7 @@
 # Caminho de Narciso — história, mapa e organização
 
+> O roteiro detalhado (atos, notas sala por sala, falas e finais) está em [ROTEIRO.md](ROTEIRO.md).
+
 ![mapa](mapa.png)
 
 ## A história
@@ -15,11 +17,12 @@ para o som da máquina parando o coração.
 
 | Ameaça | Quem é | Por que se comporta assim |
 |---|---|---|
-| **A filha** (antiga "boneca") | A primeira vítima. Ele quebrou a garganta dela numa fúria porque todos a adoravam, e não a ele. | Na luz da lanterna ela congela e muda de pose. No escuro, rasteja até você. Quando você pisca (a menos de 200 px dela os olhos fecham sozinhos, a cada 6–10 s), ela salta para mais perto. Perto dela a sanidade cai 5/s, mas só 40% disso se você a mantém na luz: encarar é a defesa. Se te alcança, dá 1 de dano, volta para o canto dela e descansa 5 s. Sprite: `Assets/boneca/filha-Sheet.png` (6 quadros de 64×64). |
+| **A filha** (antiga "boneca") | A primeira vítima. Ele quebrou a garganta dela numa fúria porque todos a adoravam, e não a ele. | Dentro da luz da lamparina ela congela e muda de pose. No escuro, rasteja até você. Quando você pisca (a menos de 200 px dela os olhos fecham sozinhos, a cada 6–10 s), ela salta para mais perto. Perto dela (140 px) a sanidade cai 5/s; parada dentro da luz, só 10% disso: manter a lamparina acesa é a defesa. Se te alcança, dá 1 de dano, volta para o canto dela e descansa 5 s. Sprite: `Assets/boneca/filha-Sheet.png` (6 quadros de 64×64). |
 | **Torre** | Metáfora da brutalidade dele. | Aparece logo no começo e atropela quem estiver no meio da sala: é a primeira morte que ninguém espera. **Dispara uma única vez por save**: depois disso, não volta ao corredor. |
 | **Bailarina** | A esposa, morta também porque era adorada. | Para quando você para. Ela se fingiu de morta naquela noite, e não adiantou, porque ele viu. |
 | **Ele sabe** | A culpa que o persegue. | Persegue em linha reta e drena sanidade. |
-| **Hatman** | Um velho das guerras napoleônicas que fez um pacto com um demônio e virou um. Ele está se divertindo. | Chefe final. É ele quem conta a verdade. |
+| **Hatman** | Um soldado das guerras napoleônicas que, em 1812, fez o pacto com o Homem do Espelho, perdeu a alma e virou demônio. É o que o protagonista vai se tornar. | Chefe. Fala com amargura e confirma a verdade; não a explica. |
+| **O Homem do Espelho** | O demônio primordial do orgulho, que representa o próprio Narciso. Foi ele quem levou a alma do Hatman. **Nunca é vencido.** | Só aparece em reflexos. Elogia o protagonista, reescreve notas e conduz o caminho. Só pode ser recusado. |
 
 ## Fluxo do jogo (segue o mapa)
 
@@ -49,6 +52,7 @@ O autoload `Paranoia` (`Content/Sistemas/paranoia.gd`) dispara eventos por
 
 - **Ecos da vida dele:** sirene, ambulância, carro acelerando, a batida.
 - **Barulhos baixinhos:** passos, porta, relógio, risada, cachorro.
+- **Vultos:** uma silhueta aparece no canto da visão por menos de um segundo e some (some na hora se a luz da lamparina chegar nela). **Para trocar a arte, desenhe a sombra e solte o PNG em `Assets/Vultos/`**: todo PNG da pasta entra no sorteio sozinho. No escuro o jogo clareia o vulto um pouco, para ele virar só um contorno.
 - **Efeitos visuais:** a luz da sala pisca, clarão vermelho, frases que piscam na tela.
 
 Para adicionar sons ou frases, edite as listas `SONS` e `FRASES` no topo do
@@ -58,6 +62,13 @@ arquivo. Para desligar a paranoia numa cena, coloque a raiz dela no grupo
 A **trilha** (`musicas/hospital_vazio.ogg`, `sala_vermelha.ogg` e `memoria.ogg`)
 foi feita no Chipforge e é baixa de propósito. Para regerar:
 `python tools/trilha_chipforge.py`.
+
+## Lamparina, ritmo e cutscenes
+
+- **Lamparina** (no lugar da lanterna): fica no chão, na entrada do corredor da torre. Depois de pega, **acende sozinha em toda sala escura** e ilumina em volta, num raio de 115 px com a chama tremulando. **[F] cobre a chama com a mão** (é o que salva da bailarina). Código: `Content/Player/movimento.gd` (seção LAMPARINA) e `Content/Interativos/lamparina.gd`.
+- **Ritmo:** o Narciso anda a 95 px/s. Cada sala pode mudar isso em `CanvasModulate > ritmo_jogador`; no corredor da bailarina é 0.55 (52 px/s).
+- **Cutscenes:** o texto é escrito devagar e **só avança com clique, E ou Espaço** (um "▼" pisca quando dá para seguir). O 1º clique completa o texto; o 2º avança.
+- **Música:** a trilha das salas para sozinha no menu, no Game Over e no final; cada tela toca só a própria música.
 
 ## Configurações e pausa
 
@@ -86,7 +97,9 @@ Godot_console.exe --headless --path . res://tools/teste_transicoes.tscn  # vai-e
 Godot_console.exe --headless --path . res://tools/teste_filha.tscn       # mecânica da filha
 Godot_console.exe --headless --path . res://tools/teste_xadrez.tscn      # partida de xadrez completa
 Godot_console.exe --headless --path . res://tools/teste_puzzle_ala.tscn  # puzzle das caixinhas com a filha ativa (sanidade)
-Godot_console.exe --headless --path . res://tools/teste_torre.tscn       # a torre só aparece uma vez
+Godot_console.exe --headless --path . res://tools/teste_torre.tscn       # lamparina, falas e torre (uma vez só)
+Godot_console.exe --headless --path . res://tools/teste_cutscene.tscn    # cutscene só avança com clique
+Godot_console.exe --headless --path . res://tools/teste_som_ritmo_vultos.tscn  # música no game over, ritmo e vultos
 ```
 
 ## Como trocar a arte

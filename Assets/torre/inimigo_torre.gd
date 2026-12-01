@@ -18,6 +18,9 @@ var _id_ameaca : String = ""
 
 var _ameaca_registrada: bool = false
 var _player_ref: Node2D = null
+## Segundos entre pegar a lamparina e a torre vir (dá tempo da fala "música?").
+@export var atraso_apos_lamparina: float = 3.0
+var _espera_lamparina: float = -1.0
 
 @onready var trilho = get_parent() as PathFollow2D 
 @onready var sprite = $AnimatedSprite2D
@@ -42,6 +45,14 @@ func _exit_tree() -> void:
 		GameManager.remover_ameaca(_id_ameaca)
 
 func _physics_process(delta):
+	# Só dispara depois que o jogador pega a lamparina (antes, ele nem veria)
+	if player_na_area and not em_movimento and GameManager.tem_flag("lamparina"):
+		if _espera_lamparina < 0.0:
+			_espera_lamparina = atraso_apos_lamparina
+		_espera_lamparina -= delta
+		if _espera_lamparina <= 0.0:
+			iniciar_torre()
+
 	if em_movimento:
 		trilho.progress += velocidade * delta
 		
@@ -61,7 +72,7 @@ func _physics_process(delta):
 				_ameaca_registrada = false
 
 func iniciar_torre():
-	if trilho.progress_ratio >= 1.0:
+	if trilho.progress_ratio >= 1.0 or not GameManager.tem_flag("lamparina"):
 		return
 		
 	if not em_movimento:
@@ -93,6 +104,10 @@ func finalizar_trajeto():
 		GameManager.remover_ameaca(_id_ameaca)
 		_ameaca_registrada = false
 		
+	# Se o jogador desviou e continua vivo, ele reage
+	if not GameManager.esta_morto:
+		Leitor.fala("O que está acontecendo?")
+
 	# 💾 SALVA O ESTADO NO GAMEMANAGER: Avisa que essa torre específica acabou
 	GameManager.finalizar_torre(id_unico_da_torre)
 	

@@ -30,7 +30,8 @@ func _ready() -> void:
 func _roteiro() -> void:
 	if not await _esperar(0.8): return
 	await Cutscenes.mostrar_quadro(img_portas, "As duas trancas cedem. Lá fora, o céu vermelho espera por ele.", 1.2)
-	if not await _esperar(4.5): return
+	await Cutscenes.esperar_clique()
+	if not is_inside_tree(): return
 
 	# CORTE SECO para o hospital real
 	_ambiente.stream = som_sirene

@@ -3,16 +3,32 @@ extends CharacterBody2D
 # --- NÓS E RECURSOS ---
 @onready var animated_sprite = $AnimatedSprite2D
 @onready var footstep_sound = $FootstepSound
-@onready var lanterna = $Lanterna
+## A LAMPARINA (o nó ainda se chama "Lanterna" e fica no grupo "lanterna_player").
+@onready var lanterna: PointLight2D = $Lanterna
 @onready var som_lanterna = $SomLanterna
 @onready var som_dano = $SomDano
 @onready var som_cura = $SomCura
 @onready var pivot_escudo = $pivot_escudo
 
 # --- CONFIGURAÇÕES ---
-@export var max_speed: int = 150
+## Velocidade de caminhada. Lento de propósito: é um jogo de tensão.
+@export var max_speed: int = 95
 @export var acceleration: int = 1500
 @export var friction: int = 1200
+
+## Multiplicador da sala atual (IluminacaoSala.ritmo_jogador).
+var ritmo: float = 1.0
+
+# --- LAMPARINA ---
+# Acha no chão antes do corredor da torre. Acende sozinha nas salas
+# escuras e ilumina em volta (não é mais um cone). [F] cobre com a mão.
+## Raio da luz da lamparina em pixels.
+@export var raio_luz: float = 115.0
+var tem_lamparina: bool = false
+var coberta: bool = false
+var _sala_escura: bool = false
+var _energia_base: float = 1.1
+var _tempo_chama: float = 0.0
 
 var current_direction = "down"
 var has_shield: bool = false
@@ -26,9 +42,7 @@ var xadrez_manager: Node = null
 var movimentos_restantes: int = 0
 
 func _ready():
-	# Garante que a lanterna comece ligada
-	if lanterna:
-		lanterna.enabled = true
+	_montar_lamparina()
 
 	# Conecta o shader de morte
 	GameManager.player_died.connect(_on_morrer_animacao)
@@ -63,12 +77,12 @@ func _physics_process(delta):
 
 	# MOVIMENTAÇÃO LIVRE NORMAL
 	var input_direction = Input.get_vector("mv_left", "mv_right", "mv_up", "mv_down")
-	var target_velocity = input_direction * max_speed
+	var target_velocity = input_direction * max_speed * ritmo
 	
 	if input_direction.length() > 0:
 		velocity = velocity.move_toward(target_velocity, acceleration * delta)
 		if !footstep_sound.playing:
-			footstep_sound.pitch_scale = randf_range(0.8, 1.2)
+			footstep_sound.pitch_scale = randf_range(0.8, 1.2) * clampf(ritmo, 0.6, 1.2)
 			footstep_sound.play()
 	else:
 		velocity = velocity.move_toward(Vector2.ZERO, friction * delta)
@@ -88,12 +102,8 @@ func _physics_process(delta):
 
 
 func _process(_delta):
-	if lanterna:
-		lanterna.look_at(get_global_mouse_position())
-		if Input.is_action_just_pressed("toggle_lanterna"):
-			lanterna.enabled = !lanterna.enabled
-			som_lanterna.play()
-			
+	_processar_lamparina(_delta)
+
 	# 'pode_se_mover' também bloqueia a coleta: sem isso, o mesmo 'E' que avança
 	# a fala do Dialogic recolhia itens sem querer durante a conversa.
 	if pode_se_mover and Input.is_action_just_pressed("interagir"):
@@ -111,6 +121,73 @@ func _process(_delta):
 			pivot_escudo.look_at(get_global_mouse_position())
 		else:
 			pivot_escudo.visible = false
+
+# ==========================================
+#              LAMPARINA
+# ==========================================
+
+func _montar_lamparina() -> void:
+	tem_lamparina = GameManager.tem_flag("lamparina")
+	# A luz vira um círculo quente em volta do jogador
+	lanterna.rotation = 0.0
+	lanterna.scale = Vector2.ONE
+	lanterna.position = Vector2(0, -4)
+	lanterna.offset = Vector2.ZERO
+	lanterna.texture = _textura_chama()
+	lanterna.texture_scale = raio_luz * 2.0 / 256.0
+	lanterna.color = Color(1.0, 0.78, 0.5)
+	lanterna.energy = _energia_base
+	if lanterna.has_node("sprite_lanterna"):
+		lanterna.get_node("sprite_lanterna").visible = false
+	_atualizar_luz()
+
+func _textura_chama() -> GradientTexture2D:
+	var g := Gradient.new()
+	g.set_color(0, Color(1, 1, 1, 1))
+	g.set_color(1, Color(1, 1, 1, 0))
+	g.add_point(0.55, Color(1, 1, 1, 0.55))
+	var t := GradientTexture2D.new()
+	t.gradient = g
+	t.fill = GradientTexture2D.FILL_RADIAL
+	t.fill_from = Vector2(0.5, 0.5)
+	t.fill_to = Vector2(0.5, 0.0)
+	t.width = 256
+	t.height = 256
+	return t
+
+func _processar_lamparina(delta: float) -> void:
+	if tem_lamparina and _sala_escura and pode_se_mover 			and Input.is_action_just_pressed("toggle_lanterna"):
+		coberta = not coberta
+		som_lanterna.play()
+		_atualizar_luz()
+	# A chama tremula
+	if lanterna.enabled:
+		_tempo_chama += delta
+		lanterna.energy = _energia_base * (0.88 + 0.08 * sin(_tempo_chama * 9.0) + 0.06 * randf())
+
+## Chamado pela sala ao carregar.
+func definir_escuridao(escura: bool) -> void:
+	_sala_escura = escura
+	coberta = false
+	_atualizar_luz()
+
+func pegar_lamparina() -> void:
+	tem_lamparina = true
+	GameManager.marcar_flag("lamparina")
+	_atualizar_luz()
+
+func _atualizar_luz() -> void:
+	lanterna.enabled = tem_lamparina and _sala_escura and not coberta
+
+## true se o ponto está dentro da luz da lamparina (usado pela filha e pelos vultos).
+func esta_na_luz(ponto: Vector2) -> bool:
+	return lanterna.enabled and ponto.distance_to(lanterna.global_position) <= raio_luz * 0.9
+
+## Chamado pela sala ao carregar: passos mais lentos = animação e som mais lentos.
+func definir_ritmo(r: float) -> void:
+	ritmo = r
+	animated_sprite.speed_scale = r
+	footstep_sound.pitch_scale = clampf(r, 0.6, 1.2)
 
 func handle_animations(input_direction: Vector2):
 	if input_direction.length() > 0:

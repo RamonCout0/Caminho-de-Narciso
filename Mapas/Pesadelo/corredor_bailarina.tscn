@@ -998,13 +998,14 @@ target_spawn = "spawn_entrada"
 script = ExtResource("pop_1")
 escura = true
 silenciar_musica = true
+ritmo_jogador = 0.55
 
 [node name="Cenario" type="Node2D" parent="."]
 
 [node name="NotaBilhete" parent="Cenario" instance=ExtResource("pop_2")]
 position = Vector2(300, 330)
 titulo = "Bilhete"
-texto = "Quando a música tocar, fique parado.\nApague a luz [F].\nEla só dança para quem não se mexe.\n\n...ela também ficou parada, naquela noite. Fingiu que não respirava."
+texto = "Quando a música tocar, fique parado.\nCubra a lamparina com a mão [F].\nEla só dança para quem não se mexe.\n\n...ela também ficou parada, naquela noite. Fingiu que não respirava."
 id_nota = "bailarina_bilhete"
 
 [node name="Checkpoint" parent="." instance=ExtResource("pop_3")]

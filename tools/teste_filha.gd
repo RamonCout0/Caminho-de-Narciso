@@ -1,6 +1,6 @@
 extends Node
 
-# Teste da filha (boneca) na Ala psiquiátrica: lanterna apagada,
+# Teste da filha na Ala psiquiátrica: lamparina coberta (escuro),
 # jogador parado perto dela. Ela deve rastejar, saltar nas piscadas
 # e atacar (1 de dano), voltando para o canto dela.
 #   Godot_console.exe --headless --path . res://tools/teste_filha.tscn
@@ -22,8 +22,9 @@ func _rodar() -> void:
 	var player := get_tree().get_first_node_in_group("player")
 	var origem: Vector2 = filha._origem
 	player.global_position = origem + Vector2(170, -40)
-	player.set_process(false) # para a lanterna não seguir o mouse
-	player.lanterna.enabled = false
+	player.pegar_lamparina()
+	player.coberta = true # cobre a lamparina: escuro total
+	player._atualizar_luz()
 	print("inicio: dist=%.0f hp=%d" % [filha.global_position.distance_to(player.global_position), GameManager.current_hp])
 
 	var atacou := false
@@ -39,9 +40,9 @@ func _rodar() -> void:
 
 	# Na luz: aponta a lanterna para ela e confirma que congela
 	await get_tree().create_timer(3.0).timeout
-	player.global_position = filha.global_position + Vector2(120, 0)
-	player.lanterna.enabled = true
-	player.lanterna.look_at(filha.global_position)
+	player.global_position = filha.global_position + Vector2(70, 0)
+	player.coberta = false # descobre a lamparina: ela fica dentro da luz
+	player._atualizar_luz()
 	var antes: Vector2 = filha.global_position
 	await get_tree().create_timer(1.0).timeout
 	print("na_luz_moveu=%.1f px (piscada pode causar salto)" % filha.global_position.distance_to(antes))

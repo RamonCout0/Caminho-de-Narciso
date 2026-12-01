@@ -3,8 +3,8 @@ extends CharacterBody2D
 # ================================================================
 # A FILHA (antiga "boneca")
 # Ela só se move quando você NÃO está vendo:
-#   • Na luz da lanterna -> congela (e troca de pose entre um olhar e outro)
-#   • Fora da luz / lanterna apagada -> rasteja na sua direção
+#   • Dentro da luz da lamparina -> congela (e troca de pose entre um olhar e outro)
+#   • No escuro / lamparina coberta -> rasteja na sua direção
 #   • Quando você PISCA (as pálpebras fecham sozinhas perto dela)
 #     -> ela teleporta para mais perto, mesmo estando na luz
 #   • Se te alcança: 1 de dano, tela escura, e ela volta para o canto dela
@@ -35,16 +35,12 @@ extends CharacterBody2D
 @export var salto: float = 55.0
 @export var salto_crescimento: float = 10.0
 
-@export_group("Lanterna")
-@export var cone_lanterna: float = 30.0 ## graus para cada lado
-@export var alcance_lanterna: float = 260.0
-
 @export_group("Sanidade")
-@export var range_sanidade: float = 170.0
+@export var range_sanidade: float = 140.0
 ## Drenagem por segundo quando ela está no escuro, caçando.
 @export var taxa_sanidade: float = 5.0
-## Fração da drenagem enquanto você a mantém na luz (encarar ainda pesa um pouco).
-@export var fator_na_luz: float = 0.4
+## Fração da drenagem enquanto ela está parada dentro da luz da lamparina.
+@export var fator_na_luz: float = 0.1
 
 const POSES_PARADA := [0, 2, 4, 5]
 const POSES_RASTEJAR := [1, 3]
@@ -127,17 +123,10 @@ func _physics_process(delta: float) -> void:
 		sprite.frame = POSES_RASTEJAR[0] if sprite.frame != POSES_RASTEJAR[0] else POSES_RASTEJAR[1]
 	move_and_slide()
 
-# ---------------- lanterna ----------------
+# ---------------- luz ----------------
 
 func _esta_iluminada() -> bool:
-	var lanterna := get_tree().get_first_node_in_group("lanterna_player") as PointLight2D
-	if lanterna == null or not lanterna.enabled or not lanterna.is_visible_in_tree():
-		return false
-	var para_ela := global_position - lanterna.global_position
-	if para_ela.length() > alcance_lanterna:
-		return false
-	var frente := Vector2.RIGHT.rotated(lanterna.global_rotation)
-	return absf(rad_to_deg(frente.angle_to(para_ela.normalized()))) <= cone_lanterna
+	return player.has_method("esta_na_luz") and player.esta_na_luz(global_position)
 
 # ---------------- piscada ----------------
 

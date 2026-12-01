@@ -28,6 +28,9 @@ func _ready() -> void:
 	_dica.custom_minimum_size = Vector2(100, 0)
 	_dica.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_dica.z_index = 50
+	var sem_sombra := CanvasItemMaterial.new()
+	sem_sombra.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	_dica.material = sem_sombra # legível mesmo no breu
 	_dica.visible = false
 	add_child(_dica)
 

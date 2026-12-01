@@ -4,7 +4,6 @@
 [ext_resource type="Script" path="res://Content/Cutscenes/quadro_cutscene.gd" id="2_q"]
 [ext_resource type="Texture2D" path="res://Assets/Cutscenes/memoria_1_bailarina.png" id="3_r"]
 [ext_resource type="Texture2D" path="res://Assets/Cutscenes/memoria_2_filha.png" id="4_r"]
-[ext_resource type="AudioStream" path="res://musicas/memoria.ogg" id="5_r"]
 
 [sub_resource type="Resource" id="q0"]
 script = ExtResource("2_q")
@@ -21,5 +20,4 @@ duracao = 6
 [resource]
 script = ExtResource("1_cut")
 quadros = Array[ExtResource("2_q")]([SubResource("q0"), SubResource("q1")])
-musica = ExtResource("5_r")
 id_unico = "memoria"

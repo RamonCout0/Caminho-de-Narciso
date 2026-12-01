@@ -99,6 +99,11 @@ func _trocar_cena(target_path: String) -> void:
 
 	if get_tree().change_scene_to_file(target_path) != OK:
 		printerr("[GameManager] Falha ao carregar: ", target_path)
+	await get_tree().process_frame
+	# Menu, Game Over e final têm música própria: a trilha das salas não
+	# pode continuar por baixo. (Cada sala liga a trilha dela de novo.)
+	if get_tree().get_first_node_in_group("iluminacao_sala") == null:
+		Trilha.parar(0.4)
 
 	if _respawn_pendente:
 		_respawn_pendente = false

@@ -4,6 +4,7 @@ extends CanvasLayer
 # LEITOR — autoload "Leitor"
 #   Leitor.mostrar_nota(titulo, texto)  -> painel de papel, trava o player
 #   Leitor.aviso(texto)                 -> frase curta no rodapé, some sozinha
+#   Leitor.fala(texto)                  -> o protagonista falando (legenda entre aspas)
 # ================================================================
 
 signal nota_fechada
@@ -45,7 +46,12 @@ func mostrar_nota(titulo: String, texto: String) -> void:
 	await get_tree().create_timer(0.3).timeout
 	_pode_fechar = true
 
+func fala(texto: String, duracao: float = 3.5) -> void:
+	aviso("“%s”" % texto, duracao)
+	_aviso.add_theme_color_override("font_color", Color(1.0, 0.86, 0.62))
+
 func aviso(texto: String, duracao: float = 3.0) -> void:
+	_aviso.add_theme_color_override("font_color", Color(0.9, 0.85, 0.8))
 	if _aviso_tween:
 		_aviso_tween.kill()
 	_aviso.text = texto

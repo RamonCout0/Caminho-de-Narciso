@@ -70,8 +70,9 @@ grow_vertical = 0
 text = "Mas não se preocupe, amamos você."
 label_settings = SubResource("LabelSettings_pqcn6")
 
-[node name="AudioStreamPlayer2D" type="AudioStreamPlayer2D" parent="." unique_id=1999266068]
+[node name="AudioStreamPlayer2D" type="AudioStreamPlayer" parent="." unique_id=1999266068]
 stream = ExtResource("3_pqcn6")
+bus = &"Musica"
 pitch_scale = 0.82
 autoplay = true
 

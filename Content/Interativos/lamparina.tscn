@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Content/Interativos/lamparina.gd" id="1_lamp"]
+[ext_resource type="Texture2D" path="res://Assets/Placeholders/lamparina.png" id="2_tex"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_lamp"]
+radius = 22.0
+
+[sub_resource type="Gradient" id="Gradient_brilho"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_brilho"]
+gradient = SubResource("Gradient_brilho")
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[node name="Lamparina" type="Area2D"]
+script = ExtResource("1_lamp")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_tex")
+
+[node name="Brilho" type="PointLight2D" parent="."]
+color = Color(1, 0.75, 0.45, 1)
+energy = 0.7
+texture = SubResource("GradientTexture2D_brilho")
+texture_scale = 0.6
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_lamp")

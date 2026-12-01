@@ -3,31 +3,24 @@ extends Node
 # Faz o puzzle das caixinhas na Ala psiquiátrica com a filha ativa,
 # como um jogador faria: anda até cada caixinha na ordem 3-5-7-9,
 # fica ~3s em cada uma, e registra sanidade e vida.
-#   modo "olhando": lanterna sempre apontada para a filha
-#   modo "de costas": lanterna apontada para o lado oposto
+#   modo "com luz": lamparina acesa (ela congela quando entra na luz)
+#   modo "coberta": lamparina coberta o tempo todo (escuro total)
 #   Godot_console.exe --headless --path . res://tools/teste_puzzle_ala.tscn
 
 var _player: Node2D
 var _filha: Node2D
-var _olhando := true
+var _luz := true
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_rodar.call_deferred()
 
-func _physics_process(_delta: float) -> void:
-	if is_instance_valid(_player) and is_instance_valid(_filha):
-		var alvo := _filha.global_position
-		if not _olhando:
-			alvo = _player.global_position * 2.0 - alvo
-		_player.lanterna.look_at(alvo)
-
 func _rodar() -> void:
 	var fantoche := Node.new()
 	get_tree().root.add_child(fantoche)
 	get_tree().current_scene = fantoche
-	for modo in ["olhando", "de costas", "real (olhando, 6s/caixa, 1 erro)"]:
-		_olhando = not modo.begins_with("de costas")
+	for modo in ["com luz", "coberta", "real (com luz, 6s/caixa, 1 erro)"]:
+		_luz = not modo.begins_with("coberta")
 		await _partida(modo)
 	get_tree().quit()
 
@@ -38,8 +31,9 @@ func _partida(modo: String) -> void:
 	var cena := get_tree().current_scene
 	_player = get_tree().get_first_node_in_group("player")
 	_filha = cena.get_node("Boneca")
-	_player.set_process(false)          # a lanterna não segue o mouse
-	_player.lanterna.enabled = true
+	_player.pegar_lamparina()
+	_player.coberta = not _luz
+	_player._atualizar_luz()
 	var puzzle := cena.get_node("PuzzleCaixinhas")
 	var min_san := 100.0
 	var tempo := 0.0

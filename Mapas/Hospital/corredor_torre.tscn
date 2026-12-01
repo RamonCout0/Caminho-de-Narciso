@@ -9,6 +9,7 @@
 [ext_resource type="AtlasTexture" path="res://Assets/Props/sangue_chao.tres" id="pop_3"]
 [ext_resource type="PackedScene" path="res://Content/Componentes/prop.tscn" id="pop_4"]
 [ext_resource type="Texture2D" path="res://Assets/Placeholders/papeis_chao.png" id="pop_5"]
+[ext_resource type="PackedScene" path="res://Content/Interativos/lamparina.tscn" id="pop_lamparina"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_on2pa"]
 texture = ExtResource("1_c6b60")
@@ -1006,6 +1007,9 @@ tem_colisao = false
 position = Vector2(275, 330)
 textura = ExtResource("pop_5")
 tem_colisao = false
+
+[node name="Lamparina" parent="Cenario" instance=ExtResource("pop_lamparina")]
+position = Vector2(300, 330)
 
 [node name="Player" parent="." unique_id=1555702128 instance=ExtResource("2_0r6rc")]
 position = Vector2(295, 250)

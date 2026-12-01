@@ -14,9 +14,10 @@ script = ExtResource("1_8704d")
 texture_filter = 1
 texture_repeat = 1
 
-[node name="AudioStreamPlayer2D" type="AudioStreamPlayer2D" parent="." unique_id=1631560036]
+[node name="AudioStreamPlayer2D" type="AudioStreamPlayer" parent="." unique_id=1631560036]
 stream = ExtResource("5_hlw1d")
 autoplay = true
+bus = &"Musica"
 parameters/looping = true
 
 [connection signal="pressed" from="Opcoes/MarginContainer/PanelContainer/VBoxContainer/menu" to="." method="_on_menu_pressed"]

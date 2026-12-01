@@ -6,7 +6,7 @@ class_name QuadroCutscene
 
 @export var imagem: Texture2D
 @export_multiline var legenda: String = ""
-## Segundos na tela (o jogador pode pular com E/Espaço depois de 0.5s).
+## Só para quadros SEM legenda (batida, susto): segundos na tela. Quadros com legenda esperam o clique.
 @export var duracao: float = 4.0
 @export var som: AudioStream
 ## Treme a imagem (batida, susto).
