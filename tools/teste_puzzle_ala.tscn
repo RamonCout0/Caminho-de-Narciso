@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tools/teste_puzzle_ala.gd" id="1_teste"]
+
+[node name="TestePuzzleAla" type="Node"]
+script = ExtResource("1_teste")

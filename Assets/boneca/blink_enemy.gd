@@ -18,28 +18,33 @@ extends CharacterBody2D
 
 @export_group("Comportamento")
 ## Distância em que ela "acorda" e começa a caçar.
-@export var raio_percepcao: float = 380.0
+@export var raio_percepcao: float = 300.0
 @export var velocidade_rastejar: float = 34.0
 @export var alcance_ataque: float = 22.0
 @export var dano: int = 1
 ## Tempo parada depois de atacar, antes de voltar a caçar.
-@export var descanso_apos_ataque: float = 2.5
+@export var descanso_apos_ataque: float = 5.0
 
 @export_group("Piscada")
 ## Intervalo (segundos) entre piscadas do jogador enquanto ela está perto.
-@export var piscada_min: float = 3.0
-@export var piscada_max: float = 5.5
+@export var piscada_min: float = 6.0
+@export var piscada_max: float = 10.0
+## Só pisca com ela a esta distância (longe, ela não "aproveita" a piscada).
+@export var raio_piscada: float = 200.0
 ## Quanto ela avança a cada piscada (cresce a cada salto).
-@export var salto: float = 70.0
-@export var salto_crescimento: float = 15.0
+@export var salto: float = 55.0
+@export var salto_crescimento: float = 10.0
 
 @export_group("Lanterna")
 @export var cone_lanterna: float = 30.0 ## graus para cada lado
 @export var alcance_lanterna: float = 260.0
 
 @export_group("Sanidade")
-@export var range_sanidade: float = 220.0
-@export var taxa_sanidade: float = 8.0
+@export var range_sanidade: float = 170.0
+## Drenagem por segundo quando ela está no escuro, caçando.
+@export var taxa_sanidade: float = 5.0
+## Fração da drenagem enquanto você a mantém na luz (encarar ainda pesa um pouco).
+@export var fator_na_luz: float = 0.4
 
 const POSES_PARADA := [0, 2, 4, 5]
 const POSES_RASTEJAR := [1, 3]
@@ -78,28 +83,31 @@ func _physics_process(delta: float) -> void:
 		return
 	var dist := global_position.distance_to(player.global_position)
 
-	# Sanidade
-	if dist <= range_sanidade:
-		GameManager.registrar_ameaca(_id_ameaca, taxa_sanidade)
-	else:
-		GameManager.remover_ameaca(_id_ameaca)
-
 	if _ocupada or dist > raio_percepcao:
 		velocity = Vector2.ZERO
+		GameManager.remover_ameaca(_id_ameaca)
 		return
+
+	var iluminada := _esta_iluminada()
+
+	# Sanidade: só perto dela, e bem menos se você a mantém na luz
+	if dist <= range_sanidade:
+		GameManager.registrar_ameaca(_id_ameaca, taxa_sanidade * (fator_na_luz if iluminada else 1.0))
+	else:
+		GameManager.remover_ameaca(_id_ameaca)
 
 	# Encostou: ataque
 	if dist <= alcance_ataque:
 		_atacar()
 		return
 
-	# Piscada do jogador: ela salta, mesmo na luz
-	_proxima_piscada -= delta
-	if _proxima_piscada <= 0.0:
-		_piscar()
-		return
+	# Piscada do jogador: ela salta, mesmo na luz (só quando está perto)
+	if dist <= raio_piscada:
+		_proxima_piscada -= delta
+		if _proxima_piscada <= 0.0:
+			_piscar()
+			return
 
-	var iluminada := _esta_iluminada()
 	if iluminada:
 		velocity = Vector2.ZERO
 		if not _estava_iluminada:

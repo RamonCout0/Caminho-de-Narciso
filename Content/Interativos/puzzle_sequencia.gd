@@ -14,7 +14,7 @@ class_name PuzzleSequencia
 @export var recompensa: PackedScene
 ## Posição (local) onde a recompensa aparece.
 @export var ponto_recompensa: Vector2 = Vector2.ZERO
-@export var perda_sanidade_ao_errar: float = 15.0
+@export var perda_sanidade_ao_errar: float = 8.0
 @export var som_acerto: AudioStream
 @export var som_erro: AudioStream
 @export var som_concluido: AudioStream

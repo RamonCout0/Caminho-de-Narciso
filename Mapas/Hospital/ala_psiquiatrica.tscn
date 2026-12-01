@@ -20,6 +20,7 @@
 [ext_resource type="PackedScene" path="res://Assets/boneca/blink_enemy.tscn" id="pop_15"]
 [ext_resource type="AtlasTexture" path="res://Assets/Props/suporte_soro.tres" id="pop_x0"]
 [ext_resource type="AtlasTexture" path="res://Assets/Props/pote_sangue.tres" id="pop_x1"]
+[ext_resource type="PackedScene" path="res://Assets/items/pirula/item_cura.tscn" id="pop_pirula"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_ust28"]
 texture = ExtResource("1_fm346")
@@ -938,6 +939,9 @@ textura = ExtResource("pop_x0")
 [node name="Pote" parent="Cenario" instance=ExtResource("pop_4")]
 position = Vector2(600, 300)
 textura = ExtResource("pop_x1")
+
+[node name="Pirula" parent="Cenario" instance=ExtResource("pop_pirula")]
+position = Vector2(470, 440)
 
 [node name="Player" parent="." unique_id=1555702128 instance=ExtResource("2_mb2x6")]
 position = Vector2(411, 305)

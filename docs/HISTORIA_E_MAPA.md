@@ -15,8 +15,8 @@ para o som da máquina parando o coração.
 
 | Ameaça | Quem é | Por que se comporta assim |
 |---|---|---|
-| **A filha** (antiga "boneca") | A primeira vítima. Ele quebrou a garganta dela numa fúria porque todos a adoravam, e não a ele. | Na luz da lanterna ela congela e muda de pose. No escuro, rasteja até você. Quando você pisca (perto dela os olhos fecham sozinhos), ela salta para mais perto. Se te alcança, dá 1 de dano e volta para o canto dela. Sprite: `Assets/boneca/filha-Sheet.png` (6 quadros de 64×64). |
-| **Torre** | Metáfora da brutalidade dele. | Aparece logo no começo e atropela quem estiver no meio da sala: é a primeira morte que ninguém espera. |
+| **A filha** (antiga "boneca") | A primeira vítima. Ele quebrou a garganta dela numa fúria porque todos a adoravam, e não a ele. | Na luz da lanterna ela congela e muda de pose. No escuro, rasteja até você. Quando você pisca (a menos de 200 px dela os olhos fecham sozinhos, a cada 6–10 s), ela salta para mais perto. Perto dela a sanidade cai 5/s, mas só 40% disso se você a mantém na luz: encarar é a defesa. Se te alcança, dá 1 de dano, volta para o canto dela e descansa 5 s. Sprite: `Assets/boneca/filha-Sheet.png` (6 quadros de 64×64). |
+| **Torre** | Metáfora da brutalidade dele. | Aparece logo no começo e atropela quem estiver no meio da sala: é a primeira morte que ninguém espera. **Dispara uma única vez por save**: depois disso, não volta ao corredor. |
 | **Bailarina** | A esposa, morta também porque era adorada. | Para quando você para. Ela se fingiu de morta naquela noite, e não adiantou, porque ele viu. |
 | **Ele sabe** | A culpa que o persegue. | Persegue em linha reta e drena sanidade. |
 | **Hatman** | Um velho das guerras napoleônicas que fez um pacto com um demônio e virou um. Ele está se divertindo. | Chefe final. É ele quem conta a verdade. |
@@ -32,7 +32,7 @@ para o som da máquina parando o coração.
 | 5 | Sala de espera `sala_de_espera` | clara | Cadeiras vazias. |
 | 6 | Corredor da torre `corredor_torre` | escura | **Torre**: a primeira morte inesperada. |
 | 7 | Depósito `deposito` | escura | **Nota**: recorte de jornal. Pirula. |
-| 8 | Ala psiquiátrica `ala_psiquiatrica` | escura | **Boneca**, checkpoint, **puzzle das caixinhas** (3→5→7→9, a dica está no diário) que dá a **chave 1** (`chave_ala`). |
+| 8 | Ala psiquiátrica `ala_psiquiatrica` | escura | **A filha**, checkpoint, pirula, **puzzle das caixinhas** (3→5→7→9, a dica está no diário) que dá a **chave 1** (`chave_ala`). |
 | 9 | Sala de limpeza `sala_de_limpeza` | escura | Fim do trilho da torre. |
 | 10 | Corredor de serviço `corredor_servico` | escura | Liga Limpeza, Elétrica e Farmácia. |
 | 11 | Farmácia `farmacia` | escura | Pirulas (cura). |
@@ -85,6 +85,8 @@ Godot_console.exe --headless --path . res://tools/teste_cenas.tscn       # carre
 Godot_console.exe --headless --path . res://tools/teste_transicoes.tscn  # vai-e-volta martelado no gatilho
 Godot_console.exe --headless --path . res://tools/teste_filha.tscn       # mecânica da filha
 Godot_console.exe --headless --path . res://tools/teste_xadrez.tscn      # partida de xadrez completa
+Godot_console.exe --headless --path . res://tools/teste_puzzle_ala.tscn  # puzzle das caixinhas com a filha ativa (sanidade)
+Godot_console.exe --headless --path . res://tools/teste_torre.tscn       # a torre só aparece uma vez
 ```
 
 ## Como trocar a arte

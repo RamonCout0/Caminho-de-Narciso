@@ -65,6 +65,9 @@ func iniciar_torre():
 		return
 		
 	if not em_movimento:
+		# A torre é um susto único: a partir do momento em que dispara,
+		# não volta mais nas próximas visitas ao corredor
+		GameManager.finalizar_torre(id_unico_da_torre)
 		em_movimento = true
 		sprite.play("move")
 		anim_player.play("move")
