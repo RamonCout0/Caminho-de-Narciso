@@ -21,6 +21,7 @@ func _ready() -> void:
 	_b = AudioStreamPlayer.new()
 	for p in [_a, _b]:
 		p.volume_db = -60
+		p.bus = &"Musica"
 		p.finished.connect(p.play) # loop
 		add_child(p)
 	_atual = _a

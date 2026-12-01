@@ -177,6 +177,7 @@ func _montar() -> void:
 	_fundo.add_child(_clarao)
 
 	_musica = AudioStreamPlayer.new()
+	_musica.bus = &"Musica"
 	add_child(_musica)
 	_som = AudioStreamPlayer.new()
 	add_child(_som)

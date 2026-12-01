@@ -21,12 +21,14 @@ config/icon="res://icon.svg"
 
 [autoload]
 
+Configuracoes="*res://Content/Sistemas/configuracoes.gd"
 GameManager="*uid://vysvesd117t7"
 Dialogic="*uid://ds2q0uclmolvu"
 Leitor="*res://Content/Sistemas/leitor_texto.gd"
 Cutscenes="*res://Content/Cutscenes/tocador_cutscene.gd"
 Trilha="*res://Content/Sistemas/trilha.gd"
 Paranoia="*res://Content/Sistemas/paranoia.gd"
+MenuPausa="*res://UI/Opcoes/menu_pausa.gd"
 
 [dialogic]
 
@@ -104,3 +106,7 @@ dialogic_default_action={
 , Object(InputEventJoypadButton,"resource_local_to_scene":false,"resource_name":"","device":0,"button_index":0,"pressure":0.0,"pressed":false,"script":null)
 ]
 }
+
+[rendering]
+
+textures/canvas_textures/default_texture_filter=0

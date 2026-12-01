@@ -63,17 +63,17 @@ func loop_de_ataque() -> void:
 	while is_instance_valid(player) and hp > 0:
 		# 1. Spawna a arma perto do player (dentro da câmera)
 		spawn_arma_na_camera()
-		await get_tree().create_timer(tempo_arma).timeout
+		await get_tree().create_timer(tempo_arma, false).timeout
 		if hp <= 0: break
 
 		# 2. Spawna os 2 escudos nas bordas da câmera
 		spawn_escudo(-1)  # borda esquerda
-		await get_tree().create_timer(tempo_entre_escudos).timeout
+		await get_tree().create_timer(tempo_entre_escudos, false).timeout
 		if hp <= 0: break
 		spawn_escudo(1)   # borda direita
 
 		# 3. Respiro antes do próximo ciclo
-		await get_tree().create_timer(tempo_respiro).timeout
+		await get_tree().create_timer(tempo_respiro, false).timeout
 
 # --------------- CÂMERA ---------------
 
@@ -126,6 +126,8 @@ func spawn_escudo(side: int) -> void:
 # --------------- DANO E MORTE ---------------
 
 func tomar_dano() -> void:
+	if hp <= 0:
+		return # já está morrendo: evita a cutscene da verdade em dobro
 	hp -= 1
 	GameManager.notificar_boss_hp(hp, hp_max)
 

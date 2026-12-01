@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c251obxsmvtkx"
-path="res://.godot/imported/boneca.png-da874d125f4a7ea236523a4d5a3152fd.ctex"
+uid="uid://c28pmmw6h8pa5"
+path="res://.godot/imported/mapa.png-8eceee3ca5a44b4f3ef5dfd20d41e13e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/boneca/boneca.png"
-dest_files=["res://.godot/imported/boneca.png-da874d125f4a7ea236523a4d5a3152fd.ctex"]
+source_file="res://docs/mapa.png"
+dest_files=["res://.godot/imported/mapa.png-8eceee3ca5a44b4f3ef5dfd20d41e13e.ctex"]
 
 [params]
 

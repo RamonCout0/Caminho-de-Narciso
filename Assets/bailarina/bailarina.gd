@@ -121,7 +121,6 @@ func _atacar_jogador():
 	var tween = create_tween()
 	tween.tween_property(self, "global_position", player.global_position, 0.1)
 	
-	print("💀 PEGOU! (Você se moveu, piscou a luz ou ela te alcançou)")
 
 func _force_idle():
 	if is_dancing:

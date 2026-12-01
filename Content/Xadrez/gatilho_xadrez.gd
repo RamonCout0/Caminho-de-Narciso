@@ -19,7 +19,6 @@ func _on_body_entered(body: Node2D):
 			push_error("ERRO: O TurnManager não foi associado no Inspector do Trigger!")
 			return
 			
-		print("Iniciando a partida de Xadrez!")
 
 		# 1. Avisa o Player para travar a movimentação normal e entrar no grid
 		if body.has_method("iniciar_modo_xadrez"):

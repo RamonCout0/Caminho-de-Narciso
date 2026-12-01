@@ -1,288 +1,240 @@
 extends CharacterBody2D
 
-@onready var sprite : Sprite2D            = $Sprite2D
-@onready var audio  : AudioStreamPlayer2D = $AudioStreamPlayer2D
+# ================================================================
+# A FILHA (antiga "boneca")
+# Ela só se move quando você NÃO está vendo:
+#   • Na luz da lanterna -> congela (e troca de pose entre um olhar e outro)
+#   • Fora da luz / lanterna apagada -> rasteja na sua direção
+#   • Quando você PISCA (as pálpebras fecham sozinhas perto dela)
+#     -> ela teleporta para mais perto, mesmo estando na luz
+#   • Se te alcança: 1 de dano, tela escura, e ela volta para o canto dela
+#
+# Sprite: Assets/boneca/filha-Sheet.png — 6 quadros de 64x64 lado a lado.
+#   0 parada | 1 agachada | 2 braços erguidos | 3 alcançando
+#   4 pescoço quebrado | 5 cabeça torta
+# ================================================================
 
-@export var player : Node2D
+@export var player: Node2D
 
-# ⭐ COMPORTAMENTO
-@export var detection_range     : float = 100.0  # Quando começa a perseguir
-@export var attack_range        : float = 50.0   # Quando ataca
-@export var move_speed          : float = 28.0   # Velocidade de perseguição
+@export_group("Comportamento")
+## Distância em que ela "acorda" e começa a caçar.
+@export var raio_percepcao: float = 380.0
+@export var velocidade_rastejar: float = 34.0
+@export var alcance_ataque: float = 22.0
+@export var dano: int = 1
+## Tempo parada depois de atacar, antes de voltar a caçar.
+@export var descanso_apos_ataque: float = 2.5
 
-# ⭐ LANTERNA (Novas configurações)
-@export var flashlight_cone_angle : float = 30.0 # Abertura do cone de luz (graus)
-@export var flashlight_max_dist   : float = 250.0 # Distância máxima que a luz cega o inimigo
+@export_group("Piscada")
+## Intervalo (segundos) entre piscadas do jogador enquanto ela está perto.
+@export var piscada_min: float = 3.0
+@export var piscada_max: float = 5.5
+## Quanto ela avança a cada piscada (cresce a cada salto).
+@export var salto: float = 70.0
+@export var salto_crescimento: float = 15.0
 
-# ⭐ SANIDADE
+@export_group("Lanterna")
+@export var cone_lanterna: float = 30.0 ## graus para cada lado
+@export var alcance_lanterna: float = 260.0
+
 @export_group("Sanidade")
-@export var range_sanidade  : float = 150.0 ## Distância (px) a partir da qual começa a drenar sanidade
-@export var taxa_sanidade   : float = 8.0   ## Drenagem de sanidade por segundo
+@export var range_sanidade: float = 220.0
+@export var taxa_sanidade: float = 8.0
 
-# ID único por instância para não conflitar com outras bonecas na mesma cena
-var _id_ameaca : String = ""
+const POSES_PARADA := [0, 2, 4, 5]
+const POSES_RASTEJAR := [1, 3]
 
-# ⭐ TELEPORTE E PISCADA
-@export var teleport_delay      : float = 19.0   # Tempo MÍNIMO entre teleportes
-@export var teleport_jump       : float = 120.0
-@export var teleport_jump_grow  : float = 18.0
+@onready var sprite: Sprite2D = $Sprite2D
+@onready var audio: AudioStreamPlayer2D = $AudioStreamPlayer2D
 
-@export var shader_blink_interval : float = 4.0
-@export var shader_blink_count    : float = 2.0
-@export var shader_blink_speed    : float = 0.18
-@export var shader_close_ratio    : float = 0.35
+var _id_ameaca := ""
+var _origem := Vector2.ZERO
+var _salto_atual := 0.0
+var _proxima_piscada := 0.0
+var _ocupada := false          # atacando, piscando ou descansando
+var _estava_iluminada := false
+var _tempo_pose := 0.0
 
-var shader_mat          : ShaderMaterial
-var _current_jump       : float
-var _burst_duration     : float
-var _full_cycle         : float
-var _elapsed            : float = 0.0
-
-# ⭐ ESTADOS
-var _player_in_range    : bool  = false  # Detectado?
-var _is_in_burst        : bool  = false  # Piscando?
-var _can_teleport       : bool  = true   # Cooldown de TP?
-var _blinked_this_burst : bool  = false
-var _is_attacking       : bool  = false
-
-# ⭐ FADE DE TELA
-var _fade_overlay : CanvasLayer
-var _fade_rect    : ColorRect
-
+var _palpebras: CanvasLayer
+var _palpebra_cima: ColorRect
+var _palpebra_baixo: ColorRect
+var _escuro: ColorRect
 
 func _ready() -> void:
-	_id_ameaca      = "boneca_%d" % get_instance_id()
-	_current_jump   = teleport_jump
-	_burst_duration = shader_blink_count * shader_blink_speed
-	_full_cycle     = _burst_duration + shader_blink_interval
+	_id_ameaca = "filha_%d" % get_instance_id()
+	_origem = global_position
+	_salto_atual = salto
+	_sortear_piscada()
+	sprite.frame = 0
+	if player == null:
+		player = get_tree().get_first_node_in_group("player")
+	_montar_palpebras()
 
-	shader_mat = sprite.material as ShaderMaterial
-	if shader_mat:
-		shader_mat.set_shader_parameter("blink_interval", shader_blink_interval)
-		shader_mat.set_shader_parameter("blink_count",    shader_blink_count)
-		shader_mat.set_shader_parameter("blink_speed",    shader_blink_speed)
-		shader_mat.set_shader_parameter("close_ratio",    shader_close_ratio)
-		shader_mat.set_shader_parameter("u_time",         0.0)
-
-	if not player:
-		push_error("BlinkEnemy: arrasta o jogador no campo Player do Inspector!")
-
-	# ⭐ Cria overlay de fade
-	_create_fade_overlay()
-
-
-## Garante que a drenagem de sanidade não sobreviva à troca de cena.
-## Sem isso, sair da sala perto da boneca drena sanidade para sempre.
 func _exit_tree() -> void:
 	GameManager.remover_ameaca(_id_ameaca)
 
-
-func _create_fade_overlay() -> void:
-	_fade_overlay = CanvasLayer.new()
-	_fade_overlay.layer = 100  # Acima de tudo
-	add_child(_fade_overlay)
-
-	_fade_rect = ColorRect.new()
-	_fade_rect.anchor_left   = 0
-	_fade_rect.anchor_top    = 0
-	_fade_rect.anchor_right  = 1
-	_fade_rect.anchor_bottom = 1
-	_fade_rect.color = Color(0, 0, 0, 0)  # Transparente
-	_fade_overlay.add_child(_fade_rect)
-
-
 func _physics_process(delta: float) -> void:
-	if not player:
+	if player == null or not is_instance_valid(player) or GameManager.esta_morto:
 		return
+	var dist := global_position.distance_to(player.global_position)
 
-	_elapsed += delta
-	if shader_mat:
-		shader_mat.set_shader_parameter("u_time", _elapsed)
-
-	# ⭐ Detecta se jogador está em range
-	var dist_to_player = global_position.distance_to(player.global_position)
-	_player_in_range = dist_to_player <= detection_range
-
-	# Sanidade: drena apenas quando o player está dentro do range_sanidade
-	if dist_to_player <= range_sanidade:
+	# Sanidade
+	if dist <= range_sanidade:
 		GameManager.registrar_ameaca(_id_ameaca, taxa_sanidade)
 	else:
 		GameManager.remover_ameaca(_id_ameaca)
 
-	# Se jogador não está em range → para
-	if not _player_in_range:
+	if _ocupada or dist > raio_percepcao:
 		velocity = Vector2.ZERO
-		move_and_slide()
 		return
 
-	# ⭐ SISTEMA DE LANTERNA (Congela o inimigo)
-	if esta_sendo_iluminado():
-		velocity = Vector2.ZERO
-		move_and_slide()
-		return # Para de processar a perseguição neste frame
-
-# <-- NOVA TRAVA: Se já está atacando, não faz mais nada até terminar!
-	if _is_attacking:
+	# Encostou: ataque
+	if dist <= alcance_ataque:
+		_atacar()
 		return
 
-	# ⭐ Jogador está em range e NÃO está iluminado - começa a perseguir
-	_check_blink(_elapsed)
+	# Piscada do jogador: ela salta, mesmo na luz
+	_proxima_piscada -= delta
+	if _proxima_piscada <= 0.0:
+		_piscar()
+		return
 
-	# Se está no ataque → não persegue, só teleporta
-	if dist_to_player <= attack_range:
+	var iluminada := _esta_iluminada()
+	if iluminada:
 		velocity = Vector2.ZERO
-		_on_reach_player()
-	else:
-		# Persegue normalmente
-		var dir = (player.global_position - global_position).normalized()
-		velocity = dir * move_speed
-		move_and_slide()
+		if not _estava_iluminada:
+			# Toda vez que a luz volta a cair nela, ela está numa pose nova
+			sprite.frame = POSES_PARADA.pick_random()
+		_estava_iluminada = true
+		return
+	_estava_iluminada = false
 
+	# No escuro: rasteja
+	var dir := (player.global_position - global_position).normalized()
+	velocity = dir * velocidade_rastejar
+	sprite.flip_h = dir.x < 0
+	_tempo_pose -= delta
+	if _tempo_pose <= 0.0:
+		_tempo_pose = 0.35
+		sprite.frame = POSES_RASTEJAR[0] if sprite.frame != POSES_RASTEJAR[0] else POSES_RASTEJAR[1]
+	move_and_slide()
 
-# --- NOVA FUNÇÃO: DETECÇÃO DE LUZ INDEPENDENTE ---
-func esta_sendo_iluminado() -> bool:
-	# 1. Pega a lanterna pelo grupo, não importa onde ela esteja na cena
-	var lanterna = get_tree().get_first_node_in_group("lanterna_player")
-	
-	# Se não existir lanterna na cena ou ela estiver desligada, ignora
-	if not lanterna or not lanterna.enabled:
+# ---------------- lanterna ----------------
+
+func _esta_iluminada() -> bool:
+	var lanterna := get_tree().get_first_node_in_group("lanterna_player") as PointLight2D
+	if lanterna == null or not lanterna.enabled or not lanterna.is_visible_in_tree():
 		return false
-		
-	# 2. Verifica a distância (medindo direto da lanterna para o inimigo)
-	var dist = global_position.distance_to(lanterna.global_position)
-	if dist > flashlight_max_dist:
+	var para_ela := global_position - lanterna.global_position
+	if para_ela.length() > alcance_lanterna:
 		return false
-		
-	# 3. Verifica o ângulo do cone
-	var direcao_lanterna = Vector2.RIGHT.rotated(lanterna.global_rotation)
-	var direcao_para_inimigo = (global_position - lanterna.global_position).normalized()
-	
-	var angulo_entre = rad_to_deg(direcao_lanterna.angle_to(direcao_para_inimigo))
-	
-	# Se o ângulo for menor que o cone, ele está na luz!
-	if abs(angulo_entre) <= flashlight_cone_angle:
-		return true
-		
-	return false
-# -------------------------------------------------
+	var frente := Vector2.RIGHT.rotated(lanterna.global_rotation)
+	return absf(rad_to_deg(frente.angle_to(para_ela.normalized()))) <= cone_lanterna
 
+# ---------------- piscada ----------------
 
-func _check_blink(t: float) -> void:
-	var cycle = fmod(t, _full_cycle)
+func _sortear_piscada() -> void:
+	_proxima_piscada = randf_range(piscada_min, piscada_max)
 
-	# Detecta se está no burst
-	_is_in_burst = cycle < _burst_duration
+func _piscar() -> void:
+	_ocupada = true
+	_sortear_piscada()
+	velocity = Vector2.ZERO
+	await _fechar_olhos(0.12)
+	_saltar()
+	await get_tree().create_timer(0.15, false).timeout
+	await _abrir_olhos(0.2)
+	_ocupada = false
 
-	# Fora do burst → reseta
-	if not _is_in_burst:
-		_blinked_this_burst = false
+func _saltar() -> void:
+	var dist := global_position.distance_to(player.global_position)
+	# Para um pouco antes do jogador: ele abre os olhos e ela está ali
+	var alvo: float = min(_salto_atual, max(dist - alcance_ataque * 1.5, 0.0))
+	if alvo <= 1.0:
 		return
-
-	# Calcula openness
-	var local    = fmod(cycle, shader_blink_speed) / shader_blink_speed
-	var openness : float
-	if local < shader_close_ratio:
-		openness = 1.0 - _smoothstep(0.0, shader_close_ratio, local)
-	else:
-		openness = _smoothstep(shader_close_ratio, 1.0, local)
-
-	# Teleporta quando olho fecha (openness < 0.08) E pode teleportar
-	if openness < 0.08 and not _blinked_this_burst and _can_teleport:
-		_blinked_this_burst = true
-		_teleport_toward_player()
-
-
-func _teleport_toward_player() -> void:
-	_can_teleport = false  # ⭐ Bloqueia teleportes
-
-	var old_pos  = global_position
-	var dist_now = global_position.distance_to(player.global_position)
-
-	var jump = minf(_current_jump, dist_now)
-	var dir  = (player.global_position - global_position).normalized()
-	global_position += dir * jump
-	_current_jump   += teleport_jump_grow
-
-	print("👁 Teleporte! %.0fpx | Falta: %.0fpx" % [
-		jump,
-		global_position.distance_to(player.global_position)
-	])
-
-	if audio and audio.stream:
+	var desloc := (player.global_position - global_position).normalized() * alvo
+	# Não atravessa paredes: anda até onde colidiria
+	var colisao := move_and_collide(desloc, true)
+	if colisao:
+		desloc = colisao.get_travel()
+	_fantasma(global_position)
+	global_position += desloc
+	_salto_atual += salto_crescimento
+	sprite.frame = POSES_PARADA.pick_random()
+	sprite.flip_h = desloc.x < 0
+	if audio.stream:
 		audio.pitch_scale = randf_range(0.85, 1.15)
 		audio.play()
 
-	_spawn_ghost_at(old_pos)
-	_flash_sprite()
+# ---------------- ataque ----------------
 
-	# ⭐ Reseta cooldown após delay
-	await get_tree().create_timer(teleport_delay).timeout
-	_can_teleport = true
-
-
-func _flash_sprite() -> void:
-	var tween = create_tween()
-	tween.tween_property(sprite, "modulate", Color(1.8, 1.8, 1.8, 1.0), 0.03)
-	tween.tween_property(sprite, "modulate", Color(1.0, 1.0, 1.0, 1.0), 0.15)
-
-
-func _spawn_ghost_at(pos: Vector2) -> void:
-	var ghost             = sprite.duplicate() as Sprite2D
-	ghost.material        = null
-	ghost.modulate        = Color(1.0, 1.0, 1.0, 0.5)
-	ghost.global_position = pos
-	get_parent().add_child(ghost)
-	var tween = create_tween()
-	tween.tween_property(ghost, "modulate:a", 0.0, 0.5)
-	tween.tween_callback(ghost.queue_free)
-
-
-func _on_reach_player() -> void:
-	_is_attacking = true
-	print("💀 Chegou perto! ATACANDO!")
-	# Remove a ameaça de sanidade durante o ataque/teleporte
+func _atacar() -> void:
+	_ocupada = true
+	velocity = Vector2.ZERO
+	sprite.frame = 3
 	GameManager.remover_ameaca(_id_ameaca)
-	# ==========================================
-	# ⭐ AQUI ESTÁ A IMPLEMENTAÇÃO DO DANO ⭐
-	# Verificamos se o player tem a função de tomar dano e aplicamos 1 de hit!
 	if player.has_method("levar_dano"):
-		player.levar_dano(1)
-	# ==========================================
-	# ⭐ Fade in rápido
-	var tween = create_tween()
-	tween.tween_property(_fade_rect, "color", Color(0, 0, 0, 0.8), 0.15)
-	await tween.finished
-
-	# Teleporta pra trás do jogador com distância aleatória
-	var angle = randf() * TAU
-	var teleport_dist = 200.0
-	global_position = player.global_position + Vector2.from_angle(angle) * teleport_dist
-	
-	# Som
-	if audio and audio.stream:
+		player.levar_dano(dano)
+	var t := create_tween()
+	t.tween_property(_escuro, "color:a", 0.85, 0.15)
+	await t.finished
+	# Volta para o canto dela (nunca para dentro de uma parede)
+	global_position = _origem
+	_salto_atual = salto
+	sprite.frame = 0
+	if audio.stream:
 		audio.pitch_scale = randf_range(0.7, 0.9)
 		audio.play()
+	t = create_tween()
+	t.tween_property(_escuro, "color:a", 0.0, 0.4)
+	await t.finished
+	await get_tree().create_timer(descanso_apos_ataque, false).timeout
+	_sortear_piscada()
+	_ocupada = false
 
-	# Fade out
-	tween = create_tween()
-	tween.tween_property(_fade_rect, "color", Color(0, 0, 0, 0), 0.3)
-	await tween.finished
+# ---------------- efeitos ----------------
 
-	# Reseta pra perseguição normal
-	_current_jump = teleport_jump
-	_can_teleport = true
-	_is_attacking = false  # ESSENCIAL: sem isso a boneca trava para sempre após o 1º ataque
+func _fantasma(pos: Vector2) -> void:
+	var g := sprite.duplicate() as Sprite2D
+	g.global_position = pos
+	g.scale = sprite.global_scale
+	g.modulate = Color(1, 1, 1, 0.45)
+	get_parent().add_child(g)
+	var t := g.create_tween()
+	t.tween_property(g, "modulate:a", 0.0, 0.5)
+	t.tween_callback(g.queue_free)
 
+func _fechar_olhos(dur: float) -> void:
+	var t := create_tween().set_parallel(true)
+	t.tween_property(_palpebra_cima, "anchor_bottom", 0.5, dur)
+	t.tween_property(_palpebra_baixo, "anchor_top", 0.5, dur)
+	await t.finished
 
-func _smoothstep(edge0: float, edge1: float, x: float) -> float:
-	var t = clampf((x - edge0) / (edge1 - edge0), 0.0, 1.0)
-	return t * t * (3.0 - 2.0 * t)
+func _abrir_olhos(dur: float) -> void:
+	var t := create_tween().set_parallel(true)
+	t.tween_property(_palpebra_cima, "anchor_bottom", 0.0, dur)
+	t.tween_property(_palpebra_baixo, "anchor_top", 1.0, dur)
+	await t.finished
 
+func _montar_palpebras() -> void:
+	_palpebras = CanvasLayer.new()
+	_palpebras.layer = 60
+	add_child(_palpebras)
+	_palpebra_cima = _retangulo(0.0, 0.0)
+	_palpebra_baixo = _retangulo(1.0, 1.0)
+	_escuro = ColorRect.new()
+	_escuro.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_escuro.color = Color(0, 0, 0, 0)
+	_escuro.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_palpebras.add_child(_escuro)
 
-# Sinais da collision shape de proximidade desativados —
-# o range agora é controlado por 'range_sanidade' no Inspector.
-func _on_collision_shape_2d_2_body_entered(_body: Node2D) -> void:
-	pass
-
-func _on_collision_shape_2d_2_body_exited(_body: Node2D) -> void:
-	pass
+func _retangulo(topo: float, base: float) -> ColorRect:
+	var r := ColorRect.new()
+	r.color = Color.BLACK
+	r.anchor_left = 0.0
+	r.anchor_right = 1.0
+	r.anchor_top = topo
+	r.anchor_bottom = base
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_palpebras.add_child(r)
+	return r

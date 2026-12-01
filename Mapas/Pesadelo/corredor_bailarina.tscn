@@ -1015,5 +1015,8 @@ checkpoint_id = "bailarina_entrada"
 position = Vector2(293, 640)
 player = NodePath("../Player")
 
+[node name="spawn_from_eletric" type="Marker2D" parent="."]
+position = Vector2(293, 272)
+
 [node name="Player" parent="." unique_id=1555702128 instance=ExtResource("3_o6dxa")]
 position = Vector2(287, 270)

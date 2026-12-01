@@ -9,7 +9,7 @@
 [ext_resource type="PackedScene" path="res://Content/Componentes/prop.tscn" id="7_prop"]
 [ext_resource type="Texture2D" path="res://Assets/Placeholders/retrato_familia.png" id="8_retrato"]
 [ext_resource type="AtlasTexture" path="res://Assets/Props/sangue_chao.tres" id="9_sangue"]
-[ext_resource type="Texture2D" path="res://Assets/boneca/boneca.png" id="10_boneca"]
+[ext_resource type="Texture2D" path="res://Assets/boneca/filha-Sheet.png" id="10_boneca"]
 [ext_resource type="PackedScene" path="res://Content/Player/Player.tscn" id="11_player"]
 [ext_resource type="PackedScene" path="res://Assets/Hatman/hatman.tscn" id="12_hatman"]
 [ext_resource type="PackedScene" path="res://UI/HUD/checkpoint.tscn" id="13_check"]
@@ -82,9 +82,12 @@ position = Vector2(470, 120)
 textura = ExtResource("9_sangue")
 tem_colisao = false
 
-[node name="Boneca" type="Sprite2D" parent="Cenario"]
+[node name="Filha" type="Sprite2D" parent="Cenario"]
 position = Vector2(560, 80)
+scale = Vector2(0.5, 0.5)
 texture = ExtResource("10_boneca")
+hframes = 6
+frame = 4
 
 [node name="SpawnPoints" type="Node2D" parent="."]
 

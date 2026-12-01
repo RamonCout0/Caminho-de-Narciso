@@ -908,4 +908,4 @@ position = Vector2(187, 144)
 position = Vector2(161, 224)
 
 [node name="spawn_from_corredor3" type="Marker2D" parent="SpawnPoints" unique_id=754554912]
-position = Vector2(285, 129)
+position = Vector2(285, 161)

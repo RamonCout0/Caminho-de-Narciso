@@ -22,13 +22,11 @@ func start_chess_encounter():
 	if musica:
 		Trilha.parar(1.0)
 		musica.play()
-		print("🎵 Dança Húngara iniciada!")
 		
 	iniciar_turno_player()
 
 func iniciar_turno_player():
 	if not is_encounter_active: return
-	print("[TurnManager] 🎮 Turno do PLAYER")
 	player_turn_started.emit()
 
 # O Player chama isso quando termina a animação de andar
@@ -44,7 +42,6 @@ func turno_da_bailarina():
 	var bailarina = fila_de_pecas[index_atual]
 	
 	if is_instance_valid(bailarina) and bailarina.has_method("execute_turn"):
-		print("[TurnManager] 🩰 Turno de: ", bailarina.name)
 		await bailarina.execute_turn()
 	
 	index_atual += 1
@@ -62,7 +59,6 @@ func finalizar_encontro():
 		await tween.finished
 		musica.stop()
 		musica.volume_db = 0
-	print("🏁 Encontro finalizado!")
 
 	# Teleporte forçado: o fragmento de memória "expulsa" o jogador
 	if cena_ao_vencer != "":

@@ -14,7 +14,7 @@ func _ready():
 	tween.tween_property(self, "modulate:a", 1.0, 0.5)
 	
 	# Tempo flutuando e mirando
-	await get_tree().create_timer(1.5).timeout
+	await get_tree().create_timer(1.5, false).timeout
 	iniciar_carga()
 
 func _physics_process(delta):
@@ -36,7 +36,7 @@ func _physics_process(delta):
 func iniciar_carga():
 	esta_carregando = true # Trava a mira
 	# Aqui você pode ativar o Shader 3 de brilho se tiver configurado
-	await get_tree().create_timer(0.5).timeout
+	await get_tree().create_timer(0.5, false).timeout
 	atacar()
 
 func atacar():

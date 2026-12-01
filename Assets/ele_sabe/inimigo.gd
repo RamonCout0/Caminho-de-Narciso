@@ -83,9 +83,7 @@ func _parar_ameaca() -> void:
 func _on_body_entered(body: Node2D) -> void:
 	if body.is_in_group("player"):
 		_alvo = body
-		print("Inimigo avistou o player! Iniciando perseguição.")
 
 func _on_body_exited(body: Node2D) -> void:
 	if body == _alvo:
 		_alvo = null
-		print("Player escapou.")

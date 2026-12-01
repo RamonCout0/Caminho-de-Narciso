@@ -15,7 +15,6 @@
 [ext_resource type="PackedScene" path="res://Content/Interativos/nota.tscn" id="pop_5"]
 [ext_resource type="Texture2D" path="res://Assets/Placeholders/retrato_familia.png" id="pop_6"]
 [ext_resource type="PackedScene" path="res://Content/Componentes/prop.tscn" id="pop_7"]
-[ext_resource type="PackedScene" path="res://Assets/ele_sabe/inimigo.tscn" id="pop_8"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_4dbtu"]
 texture = ExtResource("1_ao0d4")
@@ -342,22 +341,21 @@ position = Vector2(136, 300)
 textura = ExtResource("pop_6")
 tem_colisao = false
 
-[node name="EleSabe" parent="." instance=ExtResource("pop_8")]
-position = Vector2(-1160, 728)
-velocidade = 110.0
-
 [node name="Player" parent="." unique_id=1555702128 instance=ExtResource("2_4dbtu")]
 position = Vector2(-1160, 736)
 
 [node name="Bailarinas" type="Node2D" parent="." unique_id=709048204]
 
 [node name="BailarinaBispo" parent="Bailarinas" unique_id=1385245736 instance=ExtResource("3_s24b3")]
+position = Vector2(80, 16)
 scale = Vector2(0.5, 0.5)
 
 [node name="BailarinaTorre" parent="Bailarinas" unique_id=1848959456 instance=ExtResource("4_5n5uq")]
+position = Vector2(240, 16)
 scale = Vector2(0.5, 0.5)
 
 [node name="BailarinaCavalo" parent="Bailarinas" unique_id=160523093 instance=ExtResource("5_nre7r")]
+position = Vector2(176, 16)
 scale = Vector2(0.5, 0.5)
 
 [node name="Area2D" type="Area2D" parent="." unique_id=1744518239 node_paths=PackedStringArray("turn_manager")]

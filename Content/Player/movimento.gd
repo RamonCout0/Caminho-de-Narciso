@@ -194,7 +194,6 @@ func _get_board_origin() -> Vector2:
 	return Vector2.ZERO
 
 func iniciar_turno_jogador():
-	print("📢 Turno do player! Você tem 1 movimento.")
 	movimentos_restantes = 1
 	is_my_turn_in_chess = true
 
@@ -227,7 +226,6 @@ func tentar_mover_jogador(nova_pos_grid: Vector2i):
 	# --- AJUSTE AQUI ---
 	# Se estiver fora do grid, a gente só cancela o movimento em vez de matar!
 	if fora_dos_limites:
-		print("Opa, parede! Não pode sair do grid.")
 		return # Sai da função sem tirar HP e sem gastar o turno
 
 	# Se for um movimento maluco (tipo pular 3 casas), a gente também só ignora
@@ -268,14 +266,11 @@ func animar_movimento_xadrez(nova_pos_grid: Vector2i):
 	if movimentos_restantes > 0:
 		is_my_turn_in_chess = true
 	else:
-		if xadrez_manager and xadrez_manager.has_method("PlayerFinishedMove"):
-			xadrez_manager.PlayerFinishedMove()
-		elif xadrez_manager and xadrez_manager.has_method("player_finished_move"):
+		if xadrez_manager:
 			xadrez_manager.player_finished_move()
 
 # Função para limpar o estado de jogo e te libertar
 func vencer_xadrez():
-	print("🏆 Você escapou do xadrez!")
 	in_chess_mode = false
 	is_my_turn_in_chess = false
 	
@@ -289,7 +284,6 @@ func vencer_xadrez():
 	if xadrez_manager:
 		xadrez_manager.is_encounter_active = false
 func morrer_instantaneamente(motivo: String):
-	print(motivo)
 	GameManager.take_damage(GameManager.max_hp)
 
 # ==========================================

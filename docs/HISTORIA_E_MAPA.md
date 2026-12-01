@@ -15,7 +15,7 @@ para o som da máquina parando o coração.
 
 | Ameaça | Quem é | Por que se comporta assim |
 |---|---|---|
-| **Boneca** | A filha, primeira vítima. Ele quebrou a garganta dela numa fúria porque todos a adoravam, e não a ele. | Teleporta quando você pisca ou não está olhando. A lanterna a segura. |
+| **A filha** (antiga "boneca") | A primeira vítima. Ele quebrou a garganta dela numa fúria porque todos a adoravam, e não a ele. | Na luz da lanterna ela congela e muda de pose. No escuro, rasteja até você. Quando você pisca (perto dela os olhos fecham sozinhos), ela salta para mais perto. Se te alcança, dá 1 de dano e volta para o canto dela. Sprite: `Assets/boneca/filha-Sheet.png` (6 quadros de 64×64). |
 | **Torre** | Metáfora da brutalidade dele. | Aparece logo no começo e atropela quem estiver no meio da sala: é a primeira morte que ninguém espera. |
 | **Bailarina** | A esposa, morta também porque era adorada. | Para quando você para. Ela se fingiu de morta naquela noite, e não adiantou, porque ele viu. |
 | **Ele sabe** | A culpa que o persegue. | Persegue em linha reta e drena sanidade. |
@@ -38,7 +38,7 @@ para o som da máquina parando o coração.
 | 11 | Farmácia `farmacia` | escura | Pirulas (cura). |
 | 12 | Sala elétrica `sala_eletrica` | escura | **Nota** e **teleporte forçado** para o pesadelo. |
 | 13 | Corredor da bailarina `Mapas/Pesadelo/corredor_bailarina` | escura | **Bailarina**: atravessar o corredor inteiro sem morrer. Checkpoint e bilhete com a dica. |
-| 14 | Fragmento de memória `fragmento_memoria` | roxa | Cutscene `memoria`, **Ele sabe** perseguindo, nota, **xadrez das bailarinas**. Quem vence o xadrez é levado à sala vermelha. |
+| 14 | Fragmento de memória `fragmento_memoria` | roxa | Cutscene `memoria`, nota, **xadrez das bailarinas**. Quem vence o xadrez é levado à sala vermelha. |
 | 15 | Sala vermelha `sala_hatman` | vermelha | **Hatman**. Ao vencer: cutscene `verdade`, **chave 2** (`chave_hatman`) e portal de volta à recepção. |
 | 16 | Final `Mapas/Final/final` | — | Ele abre as portas para o céu vermelho, e a cena corta para o hospital real: o monitor desacelera até a linha reta. |
 
@@ -58,6 +58,34 @@ arquivo. Para desligar a paranoia numa cena, coloque a raiz dela no grupo
 A **trilha** (`musicas/hospital_vazio.ogg`, `sala_vermelha.ogg` e `memoria.ogg`)
 foi feita no Chipforge e é baixa de propósito. Para regerar:
 `python tools/trilha_chipforge.py`.
+
+## Configurações e pausa
+
+- **[Esc] no jogo** abre a pausa: Continuar, Opções, Menu principal e Sair (`UI/Opcoes/menu_pausa.gd`).
+- **Opções** (no menu principal e na pausa): volume geral, de música e de efeitos;
+  tela cheia; resolução (950×540, 1280×720, 1600×900, 1920×1080); VSync. Tudo é
+  salvo em `user://configuracoes.cfg` (`Content/Sistemas/configuracoes.gd`).
+- Áudio em barramentos (`default_bus_layout.tres`): **Musica** (Trilha e
+  cutscenes) e **Efeitos** (todo o resto, aplicado automaticamente).
+- O menu principal mostra **CONTINUAR** quando existe um checkpoint salvo.
+- A pixel art usa filtro **Nearest** no projeto inteiro (sem borrão).
+
+## Portas e gatilhos (por que não trava mais)
+
+Toda passagem entre salas herda de `Content/Componentes/passagem.gd`:
+- Ela só "arma" quando o jogador já está na sala; se ele nasceu em cima dela,
+  só depois que sair da área.
+- Se a troca de sala for recusada (porque outra já está em andamento), o
+  jogador recebe o controle de volta em vez de ficar congelado.
+
+## Testes (rodam sem abrir o editor)
+
+```
+Godot_console.exe --headless --path . res://tools/teste_cenas.tscn       # carrega as 18 cenas, pausa e opções
+Godot_console.exe --headless --path . res://tools/teste_transicoes.tscn  # vai-e-volta martelado no gatilho
+Godot_console.exe --headless --path . res://tools/teste_filha.tscn       # mecânica da filha
+Godot_console.exe --headless --path . res://tools/teste_xadrez.tscn      # partida de xadrez completa
+```
 
 ## Como trocar a arte
 
@@ -90,18 +118,17 @@ Content/
   Componentes/  porta, gatilho de cena, checkpoint, prop, iluminação da sala
   Interativos/  nota, chave, puzzle de sequência (tecla E)
   Cutscenes/    sistema de cutscene por imagens + as cutscenes (.tres)
-  Sistemas/     autoloads: Leitor (notas/avisos), Paranoia, Trilha
+  Sistemas/     autoloads: Configuracoes, Leitor (notas/avisos), Paranoia, Trilha
   Xadrez/       turnos do xadrez
   Player/, Dialogos/, Fontes/
 Assets/         sprites dos inimigos, tilesets, Placeholders/, Props/, Cutscenes/
-tools/          trilha_chipforge.py, teste_cenas (carrega todas as salas)
+tools/          trilha_chipforge.py e os testes headless
+UI/Opcoes/      painel de opções e menu de pausa
 ```
 
 ## O que ainda é placeholder ou precisa de ajuste no editor
 
 - As posições dos móveis foram calculadas a partir dos tilemaps. Arraste no
   editor o que ficar torto.
-- O **Ele sabe** começa no início do corredor do fragmento (velocidade 110, para
-  dar para fugir dele).
 - Os sons **carro acelerando**, **batida** e os **bips do monitor** são
   sintetizados (`efeitos_sonoros/placeholders/`). Troque por gravações reais.

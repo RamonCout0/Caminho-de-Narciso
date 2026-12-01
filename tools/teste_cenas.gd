@@ -52,6 +52,21 @@ func _rodar() -> void:
 	Paranoia.frase_subliminar()
 	GameManager.adicionar_item("chave_ala")
 	print("itens: ", GameManager.itens)
+	# Configurações, painel de opções e menu de pausa
+	var vol_antes: float = Configuracoes.volume_musica
+	Configuracoes.definir("volume_musica", 0.5)
+	print("bus Musica dB: ", AudioServer.get_bus_volume_db(AudioServer.get_bus_index("Musica")))
+	Configuracoes.definir("volume_musica", vol_antes)
+	var painel := PainelOpcoes.new()
+	add_child(painel)
+	print("painel de opções: ", painel.get_child_count(), " linhas")
+	painel.queue_free()
+	get_tree().change_scene_to_file("res://Mapas/Hospital/recepcao.tscn")
+	await get_tree().create_timer(1.0).timeout
+	MenuPausa.abrir()
+	print("pausado=", get_tree().paused)
+	MenuPausa.fechar()
+	print("despausado=", not get_tree().paused)
 	GameManager.iniciar_novo_jogo()
 	print(">>> FIM DO TESTE")
 	get_tree().quit()

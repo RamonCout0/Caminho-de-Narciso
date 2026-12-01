@@ -29,7 +29,7 @@ func _ready() -> void:
 	sprite.play("default")
 	sprite.material.set_shader_parameter("intensity", 0.0)
 	_pos_inicial_x = global_position.x
-	await get_tree().create_timer(3.0).timeout
+	await get_tree().create_timer(3.0, false).timeout
 	if not _ja_caiu and state == State.TRACKING:
 		iniciar_carga()
 

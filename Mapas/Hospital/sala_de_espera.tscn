@@ -911,12 +911,13 @@ target_spawn = "spawn_from_wait_room"
 position = Vector2(-752, 268.00003)
 scale = Vector2(2.645, 0.965)
 next_scene_path = "uid://nx75y5sfvlj5"
+target_spawn = "spawn_from_wait_room"
 
 [node name="SpawnPoints" type="Node2D" parent="." unique_id=1738036481]
 position = Vector2(187, 144)
 
 [node name="spawn_from_recepcao" type="Marker2D" parent="SpawnPoints" unique_id=1414294064]
-position = Vector2(219, 136)
+position = Vector2(219, 168)
 
 [node name="spawn_from_corredor2" type="Marker2D" parent="SpawnPoints" unique_id=1570514370]
 position = Vector2(222, 308)

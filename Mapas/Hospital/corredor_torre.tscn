@@ -1016,13 +1016,13 @@ position = Vector2(295, 250)
 position = Vector2(-949, 235.00003)
 scale = Vector2(2.645, 0.965)
 next_scene_path = "uid://v67cw33xnbk0"
-target_spawn = "spawn_from_wait_room"
+target_spawn = "spawn_from_corredor2"
 
 [node name="sala_limpeza" parent="tps" unique_id=204882795 instance=ExtResource("3_1um0y")]
 position = Vector2(-782.00006, 314)
 scale = Vector2(2.645, 0.965)
 next_scene_path = "uid://ct3bhvc2xj7i1"
-target_spawn = "spawn_from_limpeza"
+target_spawn = "spawn_from_corredor2"
 
 [node name="wait_room" parent="tps" unique_id=1449341583 instance=ExtResource("3_1um0y")]
 position = Vector2(-864, 4.9999924)
@@ -1046,7 +1046,7 @@ position = Vector2(62, 308)
 position = Vector2(151, 387)
 
 [node name="spawn_from_wait_room" type="Marker2D" parent="SpawnPoints" unique_id=821793462]
-position = Vector2(108, 102)
+position = Vector2(108, 134)
 
 [node name="spawn_from_ala" type="Marker2D" parent="SpawnPoints" unique_id=78747969]
 position = Vector2(106, 528)

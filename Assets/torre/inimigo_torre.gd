@@ -91,8 +91,7 @@ func finalizar_trajeto():
 		_ameaca_registrada = false
 		
 	# 💾 SALVA O ESTADO NO GAMEMANAGER: Avisa que essa torre específica acabou
-	if not id_unico_da_torre in GameManager.torres_finalizadas:
-		GameManager.torres_finalizadas.append(id_unico_da_torre)
+	GameManager.finalizar_torre(id_unico_da_torre)
 	
 	# Deleta a torre da cena atual para que ela suma do mapa imediatamente
 	queue_free()
@@ -121,4 +120,4 @@ func _on_area_dano_body_entered(body):
 	if body.is_in_group("player"):
 		if body.has_method("levar_dano"):
 			body.levar_dano(5) 
-		print("VOCÊ MORREU!")
+	
